@@ -3,426 +3,295 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Weirder — six ways to read a markdown file</title>
-<meta name="description" content="Six unusual interactions with plain .md files. Decay, time travel, diff-as-page, one card, contradiction, game state.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<title>What my vault knows about itself</title>
+<meta name="description" content="I counted one Obsidian vault. 614 files. 78% declare a machine wrote them, 95% carry no expiry. Plus six unusual ways to read a .md file, working inline.">
 <style>
+/* The typeface is the reader's own. That is the point: the file outlives the app,
+   so the document should adopt the machine it is read on, not impose a face on it. */
 :root{
-  /* 1977 six-colour, the only palette that is fun without being anyone's brand */
-  --green:#5FB343; --yellow:#F6BE23; --orange:#F07E1B; --red:#DE3A3E;
-  --purple:#8E3E96; --blue:#1E97D2;
-
-  --desk:#C9C9C9;
-  --win:#FFFFFF;
-  --ink:#000000;
-  --ink-2:#4A4A4A;
-  --ink-3:#7C7C7C;
-  --rule:#000000;
-
-  --ui:"Silkscreen",ui-monospace,monospace;
-  --body:"Bricolage Grotesque",-apple-system,sans-serif;
+  --paper:#FFFFFF;
+  --ink:#101010;
+  --ink-2:#565656;
+  --ink-3:#8C8C8C;
+  --rule:#E2E2E2;
+  --wash:#F6F6F6;
+  --mark:#111111;
+  --text:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0E0E0E;--ink:#EDEDED;--ink-2:#A6A6A6;--ink-3:#6E6E6E;
+        --rule:#242424;--wash:#171717;--mark:#EDEDED}
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
 body{
-  /* the real System 7 desktop: a 2px checkerboard, not a gradient */
-  background-color:var(--desk);
-  background-image:
-    linear-gradient(45deg,#BDBDBD 25%,transparent 25%,transparent 75%,#BDBDBD 75%),
-    linear-gradient(45deg,#BDBDBD 25%,transparent 25%,transparent 75%,#BDBDBD 75%);
-  background-size:4px 4px;
-  background-position:0 0,2px 2px;
-  color:var(--ink);
-  font-family:var(--body);
-  font-size:17px;line-height:1.55;
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--text);font-size:19px;line-height:1.62;
   -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:1080px;margin:0 auto;padding:26px 16px 70px}
+main{max-width:39rem;margin:0 auto;padding:8rem 1.5rem 10rem}
+@media(max-width:640px){main{padding:4rem 1.25rem 6rem}body{font-size:18px}}
 
-/* ---------- window ---------- */
-.win{background:var(--win);border:1px solid var(--ink);margin-bottom:22px}
-.title{
-  display:flex;align-items:center;gap:8px;
-  border-bottom:1px solid var(--ink);padding:4px 8px;background:var(--win);
-}
-/* the classic pinstripe title bar */
-.title .stripes{
-  flex:1;height:11px;
-  background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px 3px);
-}
-.title .label{
-  font-family:var(--ui);font-size:12px;background:var(--win);padding:0 8px;white-space:nowrap;
-}
-.title .box{width:11px;height:11px;border:1px solid var(--ink);background:var(--win);flex:none}
-.win .pad{padding:22px}
+h1{font-size:2.1rem;line-height:1.18;font-weight:600;letter-spacing:-.02em;margin:0 0 1.6rem}
+h2{font-size:1.05rem;font-weight:600;letter-spacing:0;margin:4rem 0 1rem}
+h3{font-size:1rem;font-weight:600;margin:2.5rem 0 .5rem}
+p{margin:0 0 1.25rem;color:var(--ink-2)}
+p.lead{color:var(--ink);font-size:1.16rem;line-height:1.55}
+strong{color:var(--ink);font-weight:600}
+hr{border:0;border-top:1px solid var(--rule);margin:3.5rem 0}
+a{color:var(--ink);text-underline-offset:3px;text-decoration-thickness:1px}
+code{font-family:var(--mono);font-size:.82em;background:var(--wash);padding:.1em .35em}
+.meta{font-family:var(--mono);font-size:.72rem;color:var(--ink-3);letter-spacing:.02em}
 
-/* ---------- masthead ---------- */
-h1{
-  font-family:var(--body);font-weight:800;font-size:clamp(34px,6.4vw,68px);
-  line-height:.95;letter-spacing:-.025em;margin:0;text-wrap:balance;
-}
-h1 .hl{background:var(--yellow);padding:0 .12em}
-.standfirst{max-width:58ch;margin:18px 0 0;font-size:18px;color:var(--ink-2)}
-blockquote{
-  margin:20px 0 0;padding:12px 14px;border:1px solid var(--ink);background:#F4F4F4;
-  max-width:60ch;font-size:16px;
-}
-blockquote cite{display:block;margin-top:8px;font-family:var(--ui);font-size:11px;color:var(--ink-3);font-style:normal}
+/* the four measurements: a definition list, not cards */
+dl.nums{margin:1.5rem 0 0;border-top:1px solid var(--rule)}
+dl.nums div{display:grid;grid-template-columns:5.5rem 1fr;gap:1.25rem;
+  padding:1.1rem 0;border-bottom:1px solid var(--rule);align-items:baseline}
+dl.nums dt{font-size:1.9rem;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+dl.nums dd{margin:0;color:var(--ink-2);font-size:.97rem;line-height:1.5}
+dl.nums dd b{color:var(--ink);font-weight:600}
+@media(max-width:520px){dl.nums div{grid-template-columns:1fr;gap:.2rem}}
 
-/* ---------- folder grid ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;padding:18px}
-.folder{
-  background:none;border:1px solid transparent;padding:14px 8px 12px;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:9px;font:inherit;color:inherit;
-}
-.folder:hover{background:#EFEFEF;border-color:var(--ink)}
-.folder[aria-selected="true"]{background:var(--c);border-color:var(--ink)}
-.folder[aria-selected="true"] .name{background:var(--ink);color:var(--win)}
-.folder:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.folder svg{display:block}
-.name{font-family:var(--ui);font-size:11px;line-height:1.5;padding:1px 5px;text-align:center}
-.sub{font-family:var(--ui);font-size:9px;color:var(--ink-3);margin-top:3px}
+/* demos sit inside the prose, quietly */
+.demo{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  padding:1.5rem 0;margin:1.5rem 0 2rem}
+.ctl{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center;margin-bottom:1.1rem;
+  font-family:var(--mono);font-size:.72rem;color:var(--ink-3)}
+input[type=range]{accent-color:var(--ink);width:12rem}
+button{font-family:var(--mono);font-size:.72rem;background:none;color:var(--ink);
+  border:1px solid var(--rule);padding:.42rem .8rem;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-/* ---------- stage ---------- */
-.stage[hidden]{display:none}
-.stage .pad{padding:22px}
-.claimbar{
-  display:inline-block;font-family:var(--ui);font-size:11px;
-  background:var(--c,var(--yellow));border:1px solid var(--ink);padding:4px 8px;margin-bottom:14px;
-}
-h2{font-family:var(--body);font-weight:800;font-size:30px;margin:0 0 8px;letter-spacing:-.02em}
-.explain{max-width:68ch;color:var(--ink-2);margin:0 0 20px;font-size:16.5px}
-
-.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px;
-  font-family:var(--ui);font-size:11px;color:var(--ink-2)}
-input[type=range]{accent-color:var(--ink);width:210px}
-.btn{
-  font-family:var(--ui);font-size:11px;background:var(--win);color:var(--ink);
-  border:1px solid var(--ink);padding:7px 13px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);
-}
-.btn:active{transform:translate(2px,2px);box-shadow:none}
-.btn.go{background:var(--c,var(--yellow))}
-.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-
-.doc{border:1px solid var(--ink);padding:20px 22px;max-width:72ch;background:var(--win)}
-.doc h3{font-family:var(--ui);font-size:12px;margin:0 0 3px}
-.fm{font-family:var(--ui);font-size:10px;color:var(--ink-3);border-bottom:1px dashed var(--ink);padding-bottom:10px;margin-bottom:14px}
-.blk{margin:0 0 13px}
-/* real erosion: a dot mask eats the glyphs. not opacity. */
+.blk{margin:0 0 .85rem;color:var(--ink)}
 .blk[data-age]{
   -webkit-mask-image:radial-gradient(circle at center,#000 var(--r,60%),transparent calc(var(--r,60%) + 1%));
   mask-image:radial-gradient(circle at center,#000 var(--r,60%),transparent calc(var(--r,60%) + 1%));
   -webkit-mask-size:3px 3px;mask-size:3px 3px;
 }
-.age-tag{display:block;font-family:var(--ui);font-size:9px;color:var(--ink-3);margin-top:4px}
-.age-tag.dead{color:var(--red)}
-
-.diffline{padding:2px 8px;border-left:4px solid transparent;font-size:16px;margin:0}
-.diffline.add{border-color:var(--green);background:#E8F5E3}
-.diffline.del{border-color:var(--red);background:#FBE7E7;text-decoration:line-through;color:var(--ink-3)}
-.diffline.same{color:var(--ink-3)}
-
-.card{border:1px solid var(--ink);padding:32px 26px;min-height:190px;max-width:56ch;
-  display:flex;flex-direction:column;justify-content:center;background:var(--win)}
-.card p{margin:0;font-size:21px;line-height:1.4}
-.card .meta{font-family:var(--ui);font-size:10px;color:var(--ink-3);margin-bottom:12px}
-.card.spiked{animation:spike .4s cubic-bezier(.4,0,.6,1) forwards}
-@keyframes spike{to{transform:translateY(110px) rotate(-3deg);opacity:0}}
-
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:780px){.pair{grid-template-columns:1fr}}
-.pair .doc{max-width:none}
-.clash{background:var(--yellow);box-shadow:0 2px 0 var(--red)}
-
-.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:0;border:1px solid var(--ink)}
-.score div{padding:13px 15px;border-right:1px solid var(--ink)}
-.score div:last-child{border-right:0}
-.score .n{font-family:var(--body);font-weight:800;font-size:30px;line-height:1;display:block;font-variant-numeric:tabular-nums}
-.score .l{font-family:var(--ui);font-size:9px;color:var(--ink-3);margin-top:6px;display:block}
-
-/* ---------- vault readouts ---------- */
-.vault{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:14px;margin-top:20px}
-.vcard{border:1px solid var(--ink);padding:16px 18px 18px;background:var(--win);border-top:7px solid var(--c)}
-.vlabel{font-family:var(--ui);font-size:9px;color:var(--ink-3);display:block;letter-spacing:.04em}
-.vnum{font-family:var(--body);font-weight:800;font-size:56px;line-height:.95;display:block;margin:4px 0 8px;font-variant-numeric:tabular-nums}
-.vsay{margin:0 0 10px;font-size:15px;color:var(--ink-2);line-height:1.5}
-.vsay code{font-family:var(--ui);font-size:11px;background:#EFEFEF;padding:1px 4px;border:1px solid #DDD}
-.vsay strong{color:var(--ink)}
-.bars{margin:6px 0 12px;display:grid;gap:4px}
-.bar{display:grid;grid-template-columns:82px 1fr 34px;align-items:center;gap:7px;
-  font-family:var(--ui);font-size:9px;color:var(--ink-2)}
-.bar i{display:block;height:11px;background:var(--c);border:1px solid var(--ink);min-width:2px}
-.bar b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
-.spark{display:flex;align-items:flex-end;gap:3px;height:56px;margin:8px 0 12px;
-  border-bottom:1px solid var(--ink);padding-bottom:1px}
-.spark span{flex:1;background:var(--c);border:1px solid var(--ink);border-bottom:0;min-height:2px}
-.spark span.zero{background:repeating-linear-gradient(45deg,#fff 0 3px,var(--red) 3px 4px)}
-footer{font-family:var(--ui);font-size:10px;line-height:2;color:var(--ink-2)}
-footer a{color:var(--ink)}
+.tag{display:block;font-family:var(--mono);font-size:.66rem;color:var(--ink-3);margin-top:.2rem}
+.line{margin:0;padding:.15rem 0 .15rem .9rem;border-left:2px solid transparent;font-size:.95rem}
+.line.chg{border-left-color:var(--ink);color:var(--ink)}
+.line.old{border-left-color:var(--rule);color:var(--ink-3);text-decoration:line-through}
+.line.same{color:var(--ink-3)}
+.card{padding:1.6rem 0;min-height:6.5rem}
+.card p{font-size:1.15rem;color:var(--ink);margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem}
+@media(max-width:640px){.pair{grid-template-columns:1fr;gap:1.25rem}}
+mark{background:var(--wash);color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink);padding:0 .1em}
+.spark{display:flex;align-items:flex-end;gap:2px;height:2.6rem;margin:.9rem 0 .4rem}
+.spark span{flex:1;background:var(--ink);min-height:2px}
+.spark span.zero{background:var(--wash);border-top:2px solid var(--ink)}
+footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:.72rem;line-height:2;color:var(--ink-3)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main>
 
-<section class="win">
-  <div class="title"><span class="box"></span><span class="stripes"></span><span class="label">weirder.md</span><span class="stripes"></span></div>
-  <div class="pad">
-    <h1>Markdown is <span class="hl">weirder</span><br>than your app.</h1>
-    <p class="standfirst">
-      Every markdown tool renders one view: the file, as it is, now. But a .md file already carries
-      a date, a history, a frontmatter block, and a neighbour that contradicts it. Nothing reads any
-      of that. Here are six that do.
-    </p>
-    <blockquote>
-      “my advice to people making .md apps: make it weirder! .md is the Schelling point. what the
-      market wants is more unique and diverse ways to interact with existing .md files”
-      <cite>@kepano · May 5</cite>
-    </blockquote>
-  </div>
-</section>
+<p class="meta">9 August 2026</p>
+<h1>I counted my vault. It is mostly written by a machine, and it never says when it stops being true.</h1>
 
-<section class="win">
-  <div class="title"><span class="box"></span><span class="stripes"></span><span class="label">6 items</span><span class="stripes"></span></div>
-  <div class="grid" id="grid" role="tablist" aria-label="Six markdown interactions"></div>
-</section>
+<p class="lead">
+  Six hundred and fourteen markdown files. One person's Obsidian vault, counted this morning,
+  not estimated. Three of the four numbers surprised me and one of them changed what I was
+  building.
+</p>
 
-<section class="win stage" id="stage" hidden>
-  <div class="title"><span class="box"></span><span class="stripes"></span><span class="label" id="stageLabel"></span><span class="stripes"></span></div>
-  <div class="pad" id="stagePad"></div>
-</section>
+<dl class="nums">
+  <div><dt>78%</dt><dd>declare <code>source: claude-code</code>. That is 480 files.
+    <b>Not one file names a human as its only author.</b> Seven name a human at all, and every one
+    of those is joint with a machine. Fifty-one declare nothing.</dd></div>
+  <div><dt>95%</dt><dd>carry no expiry. Only 35 files say <code>stale_when</code>. Only 27 say
+    <code>as_of</code>. Meanwhile <b>419 declare a <code>status</code></b> — so the vault is eleven
+    times more willing to say a thing is live than to say when it stops being live.</dd></div>
+  <div><dt>85%</dt><dd>have not been touched in seven days. Sixty-two are older than ninety days.
+    Cold is not dead. Cold and undated is different.</dd></div>
+  <div><dt>67</dt><dd>nightly commits of the whole vault to git. <b>Nobody has ever read one.</b>
+    One of them is a night the backup failed and reported success.</dd></div>
+</dl>
 
-<section class="win">
-  <div class="title"><span class="box"></span><span class="stripes"></span><span class="label">one real vault · 614 files · measured 9 aug 2026</span><span class="stripes"></span></div>
-  <div class="pad">
-    <h2 style="margin-bottom:6px">Four things a vault knows about itself</h2>
-    <p class="explain">
-      The six above are views of a document. These four are measurements of a whole vault, and they
-      are the more useful half. Every number here comes from one real Obsidian vault, counted today.
-      No file names and no file contents are shown, because they are not mine to publish.
-    </p>
+<p style="margin-top:2rem">
+  Put those together and you get the shape of the problem. <strong>A cold file, undated, written by
+  a machine, that an agent still loads every morning, is the exact shape of a confident lie.</strong>
+</p>
 
-    <div class="vault">
-      <article class="vcard" style="--c:var(--red)">
-        <span class="vlabel">Who writes your second brain</span>
-        <span class="vnum">78%</span>
-        <p class="vsay">of the vault declares <code>source: claude-code</code>. 480 files of 614.</p>
-        <div class="bars" id="authors"></div>
-        <p class="vsay"><strong>Zero files name a human as the sole author.</strong> Seven name a
-        human at all, and all seven are joint with a machine. 51 declare nothing.</p>
-      </article>
+<hr>
 
-      <article class="vcard" style="--c:var(--blue)">
-        <span class="vlabel">When does this stop being true</span>
-        <span class="vnum">95%</span>
-        <p class="vsay">of files carry no expiry condition. Only 35 declare
-        <code>stale_when</code>. Only 27 declare <code>as_of</code>.</p>
-        <p class="vsay">Meanwhile 419 declare a <code>status</code>. The vault is eleven times more
-        willing to say a thing is <em>live</em> than to say when it stops being live.</p>
-        <p class="vsay"><strong>This is why fading by age is the wrong idea.</strong> Age is a weak
-        proxy. Unchecked is the real signal, and almost nothing here records a check.</p>
-      </article>
+<h2>The mistake I made first</h2>
 
-      <article class="vcard" style="--c:var(--green)">
-        <span class="vlabel">What moved while you slept</span>
-        <span class="vnum" id="nightn">—</span>
-        <p class="vsay">files changed in the last mirrored night. The vault commits itself to git
-        every night at about 03:30, and no one has ever read the diff.</p>
-        <div class="spark" id="spark" aria-label="files changed per nightly mirror"></div>
-        <p class="vsay">Twelve mirrors. The gap on 9 August is real: the backup failed that night
-        and reported success. It was fixed the same day.</p>
-      </article>
+<p>
+  I started by building a reader that fades text as it gets older. It looked good. Then I counted
+  the vault and found that only five per cent of files record when they expire, while two thirds
+  happily record a status.
+</p>
 
-      <article class="vcard" style="--c:var(--orange)">
-        <span class="vlabel">How much of it is cold</span>
-        <span class="vnum">85%</span>
-        <p class="vsay">of files have not been touched in the last seven days.</p>
-        <div class="bars" id="ages"></div>
-        <p class="vsay">A cold file is not a dead file. But a cold file with no
-        <code>stale_when</code>, written by a machine, that an agent still loads every morning, is
-        the exact shape of a confident lie.</p>
-      </article>
-    </div>
-  </div>
-</section>
+<p>
+  <strong>So age is the wrong signal.</strong> A three-year-old fact checked yesterday is fine. A
+  claim written this morning that nothing has tested is the dangerous one. Age is a proxy for
+  staleness, and it is a weak one. The real question is not <em>how old is this</em>. It is
+  <em>has anything ever checked it</em>.
+</p>
+
+<p>
+  The demo below still fades by age, because that is what a plain markdown file can know about
+  itself today. The vault above is the argument for why it should know more.
+</p>
+
+<hr>
+
+<h2>Six things a markdown file could do and does not</h2>
+
+<p>
+  Every one of these runs in this page, on real text, with no server and no upload. They are small
+  on purpose. The point is the idea, not the implementation.
+</p>
+
+<h3>1. Decay</h3>
+<p>Frontmatter already carries a date and nothing renders it. Here a block erodes as it ages: a dot
+  mask removes the glyphs until the text is physically gone. Not opacity. Move the reading date and
+  watch which claim you stop trusting first.</p>
+<div class="demo" id="d-decay"></div>
+
+<h3>2. Time travel</h3>
+<p>Every markdown file in a git repository is already a time series, and no reader uses it. This
+  holds one file at two moments and lets you move between them. The lines that changed are where
+  the rot lives.</p>
+<div class="demo" id="d-travel"></div>
+
+<h3>3. The diff is the page</h3>
+<p>A file is a stream, not a snapshot. Every tool shows the snapshot, which is the one view you can
+  rebuild yourself. This shows only what moved, and says how many lines it hid.</p>
+<div class="demo" id="d-diff"></div>
+
+<h3>4. One block, and a spike</h3>
+<p>One block fills the view. Keep it or spike it. There is no third option and no scrolling past.
+  The spike is the old sub-editor's word for the metal spike that killed copy.</p>
+<div class="demo" id="d-card"></div>
+
+<h3>5. Files that disagree</h3>
+<p>Vaults rot by contradiction: an old file and a new file both sound authoritative. Set them side
+  by side and mark the claims that do not match. Below is a real pair from a live project, before
+  and after its money path changed.</p>
+<div class="demo" id="d-clash"></div>
+
+<h3>6. Frontmatter as a score</h3>
+<p>Frontmatter is a key-value store nobody reads back. Record what you predicted, then record what
+  happened. A file that keeps score against its own past self can tell you its ranking was wrong.
+  A checkbox cannot.</p>
+<div class="demo" id="d-game"></div>
+
+<hr>
+
+<h2>What I would build next</h2>
+
+<p>
+  Not another reader. <strong>Provenance.</strong> Three questions no markdown tool answers today,
+  and all three are answerable from files you already have: which agent wrote this line, what
+  changed in the vault while you slept, and has anything ever verified this claim or has it only
+  been repeated.
+</p>
+
+<p>
+  The first two are already sitting in session transcripts and git history. The third is the hard
+  one and it is the one that matters.
+</p>
 
 <footer>
-  built in one sitting as a reply, not a product · everything runs in the page: no server, no upload, no storage<br>
-  the markdown is real text about this page, never lorem ·
+  All numbers counted from one real vault on 9 August 2026. No file names and no file contents are
+  published, because they are not mine to publish. Everything on this page runs locally in your
+  browser: no server, no upload, no storage.<br>
   <a href="https://github.com/Morkeeth/weirder-md">source</a> ·
-  <a href="https://x.com/morkeeth">@morkeeth</a>
+  <a href="https://x.com/morkeeth">@morkeeth</a> ·
+  written after <a href="https://x.com/kepano/status/2051727954254938201">@kepano</a> asked for
+  weirder .md apps
 </footer>
 
-</div>
+</main>
 
 <script>
 "use strict";
-
-function folderSVG(c){
-  return `<svg viewBox="0 0 76 58" width="76" height="58" aria-hidden="true">
-    <defs><pattern id="d${c.slice(1)}" width="2" height="2" patternUnits="userSpaceOnUse">
-      <rect width="1" height="1" fill="rgba(0,0,0,.30)"/>
-      <rect x="1" y="1" width="1" height="1" fill="rgba(0,0,0,.30)"/>
-    </pattern></defs>
-    <path d="M2 9h22l6 6h44v41H2z" fill="${c}" stroke="#000" stroke-width="2"/>
-    <path d="M2 9h22l6 6h44v41H2z" fill="url(#d${c.slice(1)})"/>
-    <path d="M2 20h72" stroke="#000" stroke-width="1.5"/>
-  </svg>`;
-}
-
 const AGED=[
  {t:"The claim: a document should show its own age.",d:0},
- {t:"This page was written on 9 August 2026, in one sitting, as a reply to a tweet.",d:0},
- {t:"Vercel hosts it. The whole thing is one HTML file with no build step.",d:40},
- {t:"The palette is the 1977 Apple six-colour stripe. The desktop is a real 2px checkerboard.",d:120},
- {t:"The first skin was charcoal and coral. Oscar killed it: too close to somebody else's brand.",d:240},
+ {t:"This page was written on 9 August 2026, in one sitting.",d:0},
+ {t:"The whole thing is one HTML file with no build step.",d:40},
+ {t:"An earlier draft of this page was charcoal, coral and a serif. It was killed for looking like somebody else's brand.",d:120},
+ {t:"The version before this one was a classic Mac desktop in six colours. It was killed for shouting.",d:240},
  {t:"An earlier draft of this line claimed the effect was opacity. It is a mask.",d:420}
 ];
 const V1=["# Relay","status: live","The escrow contract holds user funds on-chain.","Payouts settle from the escrow after verification.","Do not open self-funding until the owner key moves off the hot wallet."];
 const V2=["# Favour","status: live","Custody is retired. No new funds enter the escrow.","Payouts settle as a plain transfer from the relayer wallet.","Do not open self-funding until the owner key moves off the hot wallet."];
 const CARDS=[
- {m:"todo.md · line 41 · 102 days old",t:"Collapse the Relay folder: 43 files, six documents called the plan, into one home doc."},
- {m:"todo.md · line 58 · 34 days old", t:"Read the World Dev Rewards criteria at the source. Everything below it depends on this."},
- {m:"todo.md · line 12 · 2 days old",  t:"Message the two people who can unfreeze the store review. The draft is already written."}
+ {m:"todo.md · 102 days old",t:"Collapse the project folder: 43 files, six documents called the plan, into one."},
+ {m:"todo.md · 34 days old", t:"Read the rewards criteria at the source. Everything below it depends on this."},
+ {m:"todo.md · 2 days old",  t:"Message the two people who can unfreeze the review. The draft is already written."}
 ];
+const NIGHTS=[5,7,7,9,9,10,13,2,7,13,17,0];
 
-const DOCS=[
- {id:"decay",c:"#DE3A3E",n:"6 blocks",name:"Decay",claim:"Loss should look like loss.",
-  explain:"Markdown frontmatter already carries a date. Nothing renders it. Here a block erodes as it ages: a dot mask eats the glyphs until the text is physically gone. Not opacity. Drag the slider forward and watch which claim you stop trusting first.",build:decay},
- {id:"travel",c:"#1E97D2",n:"2 revisions",name:"Time travel",claim:"A file is a time series.",
-  explain:"Every .md in a git repo already has a history, and no app reads it. This holds one file at two moments and lets you scrub. The lines that changed carry the rot. The rest was always true.",build:travel},
- {id:"diff",c:"#5FB343",n:"3 changed",name:"Diff is the page",claim:"Show what moved.",
-  explain:"A file is a stream, not a snapshot. Every tool shows the snapshot, which is the one view you can reconstruct yourself. This shows only the delta and says how many lines it hid.",build:diff},
- {id:"card",c:"#F6BE23",n:"3 items",name:"One card",claim:"A scrollable list gets ignored.",
-  explain:"One block fills the screen. Keep it or spike it. No third option and no scrolling past. The spike is the sub-editor's word for the metal spike that killed copy. Deletion should feel like something.",build:card},
- {id:"clash",c:"#8E3E96",n:"2 files",name:"Contradiction",claim:"Two files, one truth.",
-  explain:"Vaults rot by contradiction: an old file and a new file both sound authoritative. Put them side by side, match the claims, and the disagreement is visible without reading either closely.",build:clash},
- {id:"game",c:"#F07E1B",n:"YAML",name:"Game state",claim:"It is only YAML. Score it.",
-  explain:"Frontmatter is a key-value store nobody reads back. Predicted a value, then recorded the real one? That is a calibration score. A file that keeps score against its own past self beats a checkbox.",build:game}
-];
-
-function decay(root){
-  root.innerHTML=`<div class="controls"><label for="ds">reading date</label>
-    <input type="range" id="ds" min="0" max="500" value="0"><output id="do">day 0</output></div>
-    <div class="doc"><h3>weirder.md</h3><div class="fm">as_of: 2026-08-09 · stale_when: the reply gets an answer</div><div id="db"></div></div>`;
-  const h=root.querySelector("#db"),s=root.querySelector("#ds"),o=root.querySelector("#do");
-  AGED.forEach((b,i)=>{h.insertAdjacentHTML("beforeend",
-    `<p class="blk" data-age="${b.d}" id="b${i}">${b.t}<span class="age-tag"></span></p>`);});
-  function paint(){
-    const today=+s.value;o.textContent="day "+today;
-    AGED.forEach((b,i)=>{
-      const p=h.querySelector("#b"+i),age=today+b.d,life=Math.min(age/500,1);
-      const r=(1-life)*55+3;p.style.setProperty("--r",r+"%");
-      const t=p.querySelector(".age-tag");
-      t.textContent=age===0?"written today":age+" days old";
-      t.classList.toggle("dead",life>.72);
-    });
-  }
+function decay(r){
+  r.innerHTML=`<div class="ctl"><label for="ds">reading date</label>
+    <input type="range" id="ds" min="0" max="500" value="0"><output id="do">day 0</output></div><div id="db"></div>`;
+  const h=r.querySelector("#db"),s=r.querySelector("#ds"),o=r.querySelector("#do");
+  AGED.forEach((b,i)=>h.insertAdjacentHTML("beforeend",
+    `<p class="blk" data-age id="b${i}">${b.t}<span class="tag"></span></p>`));
+  const paint=()=>{const t=+s.value;o.textContent="day "+t;
+    AGED.forEach((b,i)=>{const p=h.querySelector("#b"+i),age=t+b.d,life=Math.min(age/500,1);
+      p.style.setProperty("--r",((1-life)*55+3)+"%");
+      p.querySelector(".tag").textContent=age===0?"written today":age+" days old";});};
   s.addEventListener("input",paint);paint();
 }
-function travel(root){
-  root.innerHTML=`<div class="controls"><label for="ts">revision</label>
-    <input type="range" id="ts" min="0" max="1" step="1" value="0"><output id="to">2026-07-17</output></div>
-    <div class="doc"><h3>CLAUDE.md</h3><div class="fm">the same file, twenty-three days apart</div><div id="tb"></div></div>`;
-  const s=root.querySelector("#ts"),o=root.querySelector("#to"),b=root.querySelector("#tb");
-  function paint(){
-    const v=+s.value?V2:V1;o.textContent=+s.value?"2026-08-09":"2026-07-17";
-    b.innerHTML=v.map((l,i)=>`<p class="diffline ${V1[i]!==V2[i]?"add":"same"}">${l}</p>`).join("");
-  }
+function travel(r){
+  r.innerHTML=`<div class="ctl"><label for="ts">revision</label>
+    <input type="range" id="ts" min="0" max="1" step="1" value="0"><output id="to">17 July 2026</output></div><div id="tb"></div>`;
+  const s=r.querySelector("#ts"),o=r.querySelector("#to"),b=r.querySelector("#tb");
+  const paint=()=>{const v=+s.value?V2:V1;o.textContent=+s.value?"9 August 2026":"17 July 2026";
+    b.innerHTML=v.map((l,i)=>`<p class="line ${V1[i]!==V2[i]?"chg":"same"}">${l}</p>`).join("");};
   s.addEventListener("input",paint);paint();
 }
-function diff(root){
-  const rows=[];V1.forEach((l,i)=>{if(V1[i]!==V2[i]){
-    rows.push(`<p class="diffline del">${V1[i]}</p>`,`<p class="diffline add">${V2[i]}</p>`);}});
-  const hidden=V1.filter((l,i)=>V1[i]===V2[i]).length;
-  root.innerHTML=`<div class="doc"><h3>CLAUDE.md · what moved</h3>
-    <div class="fm">${hidden} unchanged lines hidden</div>${rows.join("")}</div>`;
+function diff(r){
+  const rows=[];V1.forEach((l,i)=>{if(V1[i]!==V2[i])rows.push(
+    `<p class="line old">${V1[i]}</p>`,`<p class="line chg">${V2[i]}</p>`);});
+  r.innerHTML=`<p class="ctl">${V1.filter((l,i)=>V1[i]===V2[i]).length} unchanged lines hidden</p>${rows.join("")}`;
 }
-function card(root){
-  let i=0,kept=0,sp=0;
-  root.innerHTML=`<div class="card" id="c"></div>
-    <div class="controls" style="margin-top:16px">
-      <button class="btn" id="k">keep</button>
-      <button class="btn go" id="s">spike it</button><span id="t"></span></div>`;
-  const c=root.querySelector("#c"),t=root.querySelector("#t");
-  function paint(){
-    if(i>=CARDS.length){c.className="card";
-      c.innerHTML=`<p style="font-family:var(--ui);font-size:12px">queue empty. kept ${kept}, spiked ${sp}.</p>`;return;}
-    c.className="card";c.innerHTML=`<div class="meta">${CARDS[i].m}</div><p>${CARDS[i].t}</p>`;
-  }
-  function up(){t.textContent=`kept ${kept} · spiked ${sp}`;}
-  root.querySelector("#k").addEventListener("click",()=>{if(i<CARDS.length){kept++;i++;paint();up();}});
-  root.querySelector("#s").addEventListener("click",()=>{
-    if(i>=CARDS.length)return;sp++;c.classList.add("spiked");
-    setTimeout(()=>{i++;paint();up();},400);up();});
-  paint();up();
+function card(r){
+  let i=0,k=0,s=0;
+  r.innerHTML=`<div class="card" id="c"></div><div class="ctl">
+    <button id="k">keep</button><button id="s">spike it</button><span id="t"></span></div>`;
+  const c=r.querySelector("#c"),t=r.querySelector("#t");
+  const paint=()=>{c.innerHTML=i>=CARDS.length
+    ? `<p class="meta">queue empty. kept ${k}, spiked ${s}.</p>`
+    : `<p class="meta">${CARDS[i].m}</p><p>${CARDS[i].t}</p>`;
+    t.textContent=`kept ${k} · spiked ${s}`;};
+  r.querySelector("#k").onclick=()=>{if(i<CARDS.length){k++;i++;paint();}};
+  r.querySelector("#s").onclick=()=>{if(i<CARDS.length){s++;i++;paint();}};
+  paint();
 }
-function clash(root){
-  const m=(t,on)=>on?`<span class="clash">${t}</span>`:t;
-  root.innerHTML=`<div class="pair">
-    <div class="doc"><h3>relay.md</h3><div class="fm">as_of: 2026-07-17</div>
-      ${V1.map((l,i)=>`<p class="blk">${m(l,V1[i]!==V2[i])}</p>`).join("")}</div>
-    <div class="doc"><h3>favour.md</h3><div class="fm">as_of: 2026-08-09</div>
-      ${V2.map((l,i)=>`<p class="blk">${m(l,V1[i]!==V2[i])}</p>`).join("")}</div></div>`;
+function clash(r){
+  const m=(t,on)=>on?`<mark>${t}</mark>`:t;
+  r.innerHTML=`<div class="pair">
+    <div><p class="meta">relay.md · 17 July</p>${V1.map((l,i)=>`<p class="blk">${m(l,V1[i]!==V2[i])}</p>`).join("")}</div>
+    <div><p class="meta">favour.md · 9 August</p>${V2.map((l,i)=>`<p class="blk">${m(l,V1[i]!==V2[i])}</p>`).join("")}</div></div>`;
 }
-function game(root){
-  root.innerHTML=`<div class="doc" style="max-width:none"><h3>todo.md · frontmatter</h3>
-    <div class="fm">predicted: 9 · actual: 8 · predicted: 6 · actual: 2 · predicted: 8 · actual: 8</div>
-    <div class="score">
-      <div><span class="n">3</span><span class="l">items closed</span></div>
-      <div><span class="n">67%</span><span class="l">within 1 of guess</span></div>
-      <div><span class="n">−4</span><span class="l">worst miss</span></div>
-      <div><span class="n">2</span><span class="l">day streak</span></div></div>
-    <p class="explain" style="margin:16px 0 0">Every number is read from key-value pairs already sitting
-    at the top of a plain text file. A tool that predicts and then records is the only kind that can
-    tell you its own ranking was wrong.</p></div>`;
-}
-
-const grid=document.getElementById("grid"),stage=document.getElementById("stage");
-DOCS.forEach((d,idx)=>{
-  const b=document.createElement("button");
-  b.className="folder";b.setAttribute("role","tab");b.setAttribute("aria-selected","false");
-  b.style.setProperty("--c",d.c);
-  b.innerHTML=`${folderSVG(d.c)}<span><span class="name">${d.name}</span><span class="sub">${d.n}</span></span>`;
-  b.addEventListener("click",()=>open(idx));grid.appendChild(b);
-});
-function open(idx){
-  const d=DOCS[idx];
-  [...grid.children].forEach((c,i)=>c.setAttribute("aria-selected",String(i===idx)));
-  stage.hidden=false;stage.style.setProperty("--c",d.c);
-  document.getElementById("stageLabel").textContent=d.name.toLowerCase();
-  const pad=document.getElementById("stagePad");
-  pad.innerHTML=`<span class="claimbar">${d.claim}</span><h2>${d.name}</h2>
-    <p class="explain">${d.explain}</p><div id="mount"></div>`;
-  d.build(pad.querySelector("#mount"));
-}
-open(0);
-
-/* ---------- vault readouts: every number counted from one real vault, 9 Aug 2026 ---------- */
-const AUTHORS=[["claude-code",480],["bagel-hq",34],["no source",51],["codex",5],["x-engine",4],["with a human",7]];
-const AGES=[["0-7 days",93],["8-30 days",259],["31-90 days",200],["90+ days",62]];
-const NIGHTS=[5,7,7,9,9,10,13,2,7,13,17,0]; // oldest to newest; the 0 is the night the backup failed
-
-function bars(id,rows){
-  const max=Math.max(...rows.map(r=>r[1]));
-  document.getElementById(id).innerHTML=rows.map(([k,v])=>
-    `<span class="bar"><span>${k}</span><i style="width:${Math.round(v/max*100)}%"></i><b>${v}</b></span>`
-  ).join("");
-}
-bars("authors",AUTHORS);
-bars("ages",AGES);
-
-(function(){
+function game(r){
   const max=Math.max(...NIGHTS);
-  document.getElementById("spark").innerHTML=NIGHTS.map(n=>
-    n===0?`<span class="zero" style="height:100%" title="mirror failed"></span>`
-         :`<span style="height:${Math.round(n/max*100)}%" title="${n} files"></span>`
-  ).join("");
-  const last=[...NIGHTS].reverse().find(n=>n>0);
-  document.getElementById("nightn").textContent=last;
-})();
+  r.innerHTML=`<p class="meta">predicted 9 · actual 8 &nbsp;|&nbsp; predicted 6 · actual 2 &nbsp;|&nbsp; predicted 8 · actual 8</p>
+    <dl class="nums" style="margin-top:1rem">
+      <div><dt>67%</dt><dd>of predictions landed within one of the outcome.</dd></div>
+      <div><dt>−4</dt><dd>worst miss. A task predicted at 6 produced almost nothing.</dd></div>
+    </dl>
+    <p class="meta" style="margin-top:1.4rem">files changed per nightly mirror, oldest first</p>
+    <div class="spark">${NIGHTS.map(n=>n===0
+      ?`<span class="zero" style="height:100%" title="the night the backup failed"></span>`
+      :`<span style="height:${Math.round(n/max*100)}%" title="${n} files"></span>`).join("")}</div>`;
+}
+decay(document.getElementById("d-decay"));
+travel(document.getElementById("d-travel"));
+diff(document.getElementById("d-diff"));
+card(document.getElementById("d-card"));
+clash(document.getElementById("d-clash"));
+game(document.getElementById("d-game"));
 </script>
 </body>
 </html>
