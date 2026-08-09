@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What my vault knows about itself</title>
 <meta name="description" content="I counted one Obsidian vault. 614 files. 78% declare a machine wrote them, 95% carry no expiry. Plus six unusual ways to read a .md file, working inline.">
+<!-- connect-src 'none' means this page CANNOT open a network connection. Not "does not". Cannot.
+     Your files are read by the browser and there is no route out of it. Verify in devtools. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'">
 <style>
 /* The typeface is the reader's own. That is the point: the file outlives the app,
    so the document should adopt the machine it is read on, not impose a face on it. */
@@ -137,14 +141,22 @@ footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
 
 <p>
   The numbers above are one vault and prove nothing about anyone else's. So do it to your own.
-  Drop a folder of markdown files here, or pick one. <strong>Nothing uploads.</strong> The files are
-  read in your browser and never leave it — this page has no server to send them to.
+  Drop a folder of markdown files below, or try the generated sample first.
+</p>
+
+<p>
+  <strong>Your files cannot leave this page, and that is enforced rather than promised.</strong>
+  The page ships a content security policy of <code>connect-src 'none'</code>, so the browser
+  refuses to open any network connection at all. It is not that this page chooses not to upload
+  your notes. It is that it is not permitted to. Turn off your wifi and everything below still
+  works. Open the network tab and watch it stay empty.
 </p>
 
 <div class="drop" id="drop">
   <p>Drag your vault folder here</p>
-  <label for="pick">or choose a folder<input type="file" id="pick" webkitdirectory directory multiple></label>
-  <label for="pick2" style="margin-left:.4rem">or a few files<input type="file" id="pick2" multiple accept=".md,.markdown,.txt"></label>
+  <label for="pick">choose a folder<input type="file" id="pick" webkitdirectory directory multiple></label>
+  <label for="pick2" style="margin-left:.4rem">a few files<input type="file" id="pick2" multiple accept=".md,.markdown,.txt"></label>
+  <label as="button" id="sample" tabindex="0" role="button" style="margin-left:.4rem">try a generated sample</label>
 </div>
 
 <div class="yours" id="yours" hidden>
@@ -365,7 +377,7 @@ function analyse(files){
   return {n,top,noSrc,asOf,stale,status,human,machine,cold,age};
 }
 
-function renderYours(r){
+function renderYours(r,isSample){
   const pct=(x)=>Math.round(x/r.n*100)+"%";
   const rows=[
     [pct(r.machine), `of your files declare a machine wrote them. That is ${r.machine} of ${r.n}.
@@ -376,8 +388,9 @@ function renderYours(r){
   ];
   document.getElementById("yoursNums").innerHTML=rows.map(([d,t])=>
     `<div><dt>${d}</dt><dd>${t}</dd></div>`).join("");
-  document.getElementById("yoursMeta").textContent=
-    `your vault · ${r.n} markdown files · counted in this browser, nothing sent`;
+  document.getElementById("yoursMeta").textContent = isSample
+    ? `GENERATED SAMPLE · ${r.n} invented files · not anyone's real notes`
+    : `your vault · ${r.n} markdown files · counted in this browser, nothing sent`;
   document.getElementById("yoursTop").innerHTML= r.top.length
     ? "declared authors: "+r.top.slice(0,6).map(([k,v])=>`${k} ${v}`).join(" · ")
     : "no file in this set declares an author.";
@@ -396,6 +409,26 @@ async function ingest(fileList){
   }
   document.querySelector("#drop p").textContent=`counted ${md.length} files. Drop another set to recount.`;
   renderYours(analyse(out));
+}
+
+/* A GENERATED sample vault. Not anyone's real notes, and labelled as generated wherever
+   it is shown. It exists so you can see the tool work without opening your own files. */
+function sampleVault(){
+  const authors=[["claude-code",.62],["codex",.09],["cursor-agent",.05],["bagel-hq",.04],
+                 ["oscar-and-codex",.02],[null,.18]];
+  const pick=()=>{let r=Math.random();for(const [a,w] of authors){if((r-=w)<0)return a;}return null;};
+  const out=[],now=Date.now();
+  for(let i=0;i<240;i++){
+    const a=pick(), fm=["---","date: 2026-0"+(1+i%8)+"-1"+(i%9)];
+    if(a)fm.push("source: "+a);
+    if(Math.random()<.07)fm.push("as_of: 2026-08-0"+(1+i%9));
+    if(Math.random()<.06)fm.push("stale_when: the next audit lands");
+    if(Math.random()<.70)fm.push("status: "+(["live","draft","point-in-time"][i%3]));
+    fm.push("---","","# Generated sample note "+i,"","This file is generated for the demo. It is not anyone's note.");
+    const days=[3,14,45,150][Math.floor(Math.random()*4)]*(0.5+Math.random());
+    out.push({text:fm.join("\n"), mtime: now-days*86400000});
+  }
+  return out;
 }
 
 const drop=document.getElementById("drop");
@@ -421,6 +454,16 @@ drop.addEventListener("drop",async ev=>{
 });
 document.getElementById("pick").addEventListener("change",e=>ingest(e.target.files));
 document.getElementById("pick2").addEventListener("change",e=>ingest(e.target.files));
+
+const sampleBtn=document.getElementById("sample");
+function runSample(){
+  const r=analyse(sampleVault());
+  renderYours(r,true);
+  document.querySelector("#drop p").textContent=
+    "showing a GENERATED sample. Drop your own folder to replace it.";
+}
+sampleBtn.addEventListener("click",runSample);
+sampleBtn.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();runSample();}});
 
 /* ---------- the numbers arrive rather than sit there ---------- */
 function tick(el,to,suffix){
