@@ -83,6 +83,21 @@ mark{background:var(--wash);color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink
 .spark{display:flex;align-items:flex-end;gap:2px;height:2.6rem;margin:.9rem 0 .4rem}
 .spark span{flex:1;background:var(--ink);min-height:2px}
 .spark span.zero{background:var(--wash);border-top:2px solid var(--ink)}
+/* count your own vault */
+.drop{border:1px dashed var(--ink-3);padding:2.25rem 1.5rem;text-align:center;margin:1.75rem 0 0;
+  transition:border-color .18s ease,background .18s ease}
+.drop.over{border-color:var(--ink);background:var(--wash)}
+.drop p{margin:0 0 .9rem;color:var(--ink-2);font-size:.95rem}
+.drop label{font-family:var(--mono);font-size:.72rem;border:1px solid var(--rule);
+  padding:.45rem .85rem;cursor:pointer;display:inline-block}
+.drop label:hover{border-color:var(--ink)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.yours{margin-top:1.5rem}
+.yours[hidden]{display:none}
+
+/* one dramatic animation, and it is the decay */
+.reveal{opacity:0;transform:translateY(9px);transition:opacity .5s ease-out,transform .5s ease-out}
+.reveal.in{opacity:1;transform:none}
 footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
   font-family:var(--mono);font-size:.72rem;line-height:2;color:var(--ink-3)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -117,6 +132,26 @@ footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
   Put those together and you get the shape of the problem. <strong>A cold file, undated, written by
   a machine, that an agent still loads every morning, is the exact shape of a confident lie.</strong>
 </p>
+
+<h2>Now count yours</h2>
+
+<p>
+  The numbers above are one vault and prove nothing about anyone else's. So do it to your own.
+  Drop a folder of markdown files here, or pick one. <strong>Nothing uploads.</strong> The files are
+  read in your browser and never leave it — this page has no server to send them to.
+</p>
+
+<div class="drop" id="drop">
+  <p>Drag your vault folder here</p>
+  <label for="pick">or choose a folder<input type="file" id="pick" webkitdirectory directory multiple></label>
+  <label for="pick2" style="margin-left:.4rem">or a few files<input type="file" id="pick2" multiple accept=".md,.markdown,.txt"></label>
+</div>
+
+<div class="yours" id="yours" hidden>
+  <p class="meta" id="yoursMeta"></p>
+  <dl class="nums" id="yoursNums"></dl>
+  <p class="meta" id="yoursTop"></p>
+</div>
 
 <hr>
 
@@ -231,16 +266,34 @@ const CARDS=[
 const NIGHTS=[5,7,7,9,9,10,13,2,7,13,17,0];
 
 function decay(r){
-  r.innerHTML=`<div class="ctl"><label for="ds">reading date</label>
+  r.innerHTML=`<div class="ctl"><button id="play">play 500 days</button>
     <input type="range" id="ds" min="0" max="500" value="0"><output id="do">day 0</output></div><div id="db"></div>`;
-  const h=r.querySelector("#db"),s=r.querySelector("#ds"),o=r.querySelector("#do");
+  const h=r.querySelector("#db"),s=r.querySelector("#ds"),o=r.querySelector("#do"),
+        btn=r.querySelector("#play");
   AGED.forEach((b,i)=>h.insertAdjacentHTML("beforeend",
     `<p class="blk" data-age id="b${i}">${b.t}<span class="tag"></span></p>`));
   const paint=()=>{const t=+s.value;o.textContent="day "+t;
     AGED.forEach((b,i)=>{const p=h.querySelector("#b"+i),age=t+b.d,life=Math.min(age/500,1);
       p.style.setProperty("--r",((1-life)*55+3)+"%");
       p.querySelector(".tag").textContent=age===0?"written today":age+" days old";});};
-  s.addEventListener("input",paint);paint();
+  s.addEventListener("input",paint);
+
+  /* the one dramatic animation on the page: nine seconds of rot, for the camera */
+  let raf=null;
+  const stop=()=>{cancelAnimationFrame(raf);raf=null;btn.textContent="play 500 days";};
+  btn.addEventListener("click",()=>{
+    if(raf){stop();return;}
+    if(+s.value>=500)s.value=0;
+    btn.textContent="stop";
+    const t0=performance.now(),from=+s.value,dur=9000*(1-from/500);
+    const step=(t)=>{
+      const p=Math.min((t-t0)/dur,1);
+      s.value=Math.round(from+(500-from)*p);paint();
+      if(p<1)raf=requestAnimationFrame(step);else stop();
+    };
+    raf=requestAnimationFrame(step);
+  });
+  paint();
 }
 function travel(r){
   r.innerHTML=`<div class="ctl"><label for="ts">revision</label>
@@ -286,6 +339,112 @@ function game(r){
       ?`<span class="zero" style="height:100%" title="the night the backup failed"></span>`
       :`<span style="height:${Math.round(n/max*100)}%" title="${n} files"></span>`).join("")}</div>`;
 }
+/* ---------- count your own vault. entirely in the browser. ---------- */
+const FM_SRC=/^source:\s*["']?([^"'\n]+)/m,
+      FM_AS=/^as_of:/m, FM_ST=/^stale_when:/m, FM_STAT=/^status:/m;
+
+function analyse(files){
+  const n=files.length; let src={},noSrc=0,asOf=0,stale=0,status=0,human=0;
+  const age={ "0-7 days":0,"8-30 days":0,"31-90 days":0,"90+ days":0 };
+  const now=Date.now();
+  files.forEach(f=>{
+    const head=f.text.slice(0,900);
+    const m=head.match(FM_SRC);
+    if(m){const k=m[1].trim();src[k]=(src[k]||0)+1;
+      if(/oscar|human|me\b/i.test(k)) human++;}
+    else noSrc++;
+    if(FM_AS.test(head))   asOf++;
+    if(FM_ST.test(head))   stale++;
+    if(FM_STAT.test(head)) status++;
+    const d=(now-f.mtime)/86400000;
+    age[d<=7?"0-7 days":d<=30?"8-30 days":d<=90?"31-90 days":"90+ days"]++;
+  });
+  const top=Object.entries(src).sort((a,b)=>b[1]-a[1]);
+  const machine=top.filter(([k])=>!/oscar|human|me\b/i.test(k)).reduce((s,[,v])=>s+v,0);
+  const cold=n-age["0-7 days"];
+  return {n,top,noSrc,asOf,stale,status,human,machine,cold,age};
+}
+
+function renderYours(r){
+  const pct=(x)=>Math.round(x/r.n*100)+"%";
+  const rows=[
+    [pct(r.machine), `of your files declare a machine wrote them. That is ${r.machine} of ${r.n}.
+      <b>${r.human} name a human.</b> ${r.noSrc} declare nothing at all.`],
+    [pct(r.n-r.stale), `carry no expiry. Only ${r.stale} say <code>stale_when</code>,
+      only ${r.asOf} say <code>as_of</code> — while ${r.status} declare a <code>status</code>.`],
+    [pct(r.cold), `have not been touched in seven days. ${r.age["90+ days"]} are older than ninety days.`]
+  ];
+  document.getElementById("yoursNums").innerHTML=rows.map(([d,t])=>
+    `<div><dt>${d}</dt><dd>${t}</dd></div>`).join("");
+  document.getElementById("yoursMeta").textContent=
+    `your vault · ${r.n} markdown files · counted in this browser, nothing sent`;
+  document.getElementById("yoursTop").innerHTML= r.top.length
+    ? "declared authors: "+r.top.slice(0,6).map(([k,v])=>`${k} ${v}`).join(" · ")
+    : "no file in this set declares an author.";
+  document.getElementById("yours").hidden=false;
+  document.getElementById("yours").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+async function ingest(fileList){
+  const md=[...fileList].filter(f=>/\.(md|markdown|txt)$/i.test(f.name)).slice(0,4000);
+  if(!md.length){document.querySelector("#drop p").textContent=
+    "No markdown files in that. Try a folder with .md files in it.";return;}
+  document.querySelector("#drop p").textContent=`reading ${md.length} files…`;
+  const out=[];
+  for(const f of md){
+    out.push({text:await f.slice(0,900).text(), mtime:f.lastModified||Date.now()});
+  }
+  document.querySelector("#drop p").textContent=`counted ${md.length} files. Drop another set to recount.`;
+  renderYours(analyse(out));
+}
+
+const drop=document.getElementById("drop");
+["dragenter","dragover"].forEach(e=>drop.addEventListener(e,ev=>{
+  ev.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{
+  ev.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop",async ev=>{
+  const items=[...(ev.dataTransfer.items||[])];
+  const entries=items.map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(entries.length && entries.some(e=>e.isDirectory)){
+    const files=[];
+    const walk=(entry)=>new Promise(res=>{
+      if(entry.isFile){entry.file(f=>{files.push(f);res();});}
+      else if(entry.isDirectory){
+        const rd=entry.createReader();
+        rd.readEntries(async es=>{await Promise.all(es.map(walk));res();});
+      } else res();
+    });
+    await Promise.all(entries.map(walk));
+    ingest(files);
+  } else ingest(ev.dataTransfer.files);
+});
+document.getElementById("pick").addEventListener("change",e=>ingest(e.target.files));
+document.getElementById("pick2").addEventListener("change",e=>ingest(e.target.files));
+
+/* ---------- the numbers arrive rather than sit there ---------- */
+function tick(el,to,suffix){
+  const dur=900,t0=performance.now();
+  const step=(t)=>{const p=Math.min((t-t0)/dur,1);
+    el.textContent=Math.round(to*(1-Math.pow(1-p,3)))+suffix;
+    if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  e.target.classList.add("in");
+  const dt=e.target.querySelector("dt");
+  if(dt&&!dt.dataset.done){
+    dt.dataset.done="1";
+    const m=dt.textContent.match(/^(\d+)(%?)$/);
+    if(m)tick(dt,+m[1],m[2]);
+  }
+  io.unobserve(e.target);
+}),{threshold:.35});
+document.querySelectorAll("dl.nums > div, h2, h3, .demo").forEach((n,i)=>{
+  n.classList.add("reveal");n.style.transitionDelay=(i%6)*0.06+"s";io.observe(n);
+});
+
 decay(document.getElementById("d-decay"));
 travel(document.getElementById("d-travel"));
 diff(document.getElementById("d-diff"));
