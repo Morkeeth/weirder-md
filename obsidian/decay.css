@@ -1,0 +1,78 @@
+/* decay.css — stale notes visibly rot inside Obsidian.
+ *
+ * Install: copy this file to  <vault>/.obsidian/snippets/decay.css
+ *          then Settings > Appearance > CSS snippets > enable "decay".
+ *
+ * It does nothing on its own. A note opts in through its own frontmatter:
+ *
+ *     ---
+ *     cssclasses: decay-3
+ *     ---
+ *
+ * stamp-decay.py writes that line for you, based on how old the file is.
+ *
+ * The effect is a dot mask, not opacity. The glyphs are physically removed,
+ * which is the point: you should see that a note has holes in it before you
+ * read it and believe it.
+ */
+
+.decay-1 .markdown-preview-section,
+.decay-1 .cm-content { --decay-dot: 46%; }
+.decay-2 .markdown-preview-section,
+.decay-2 .cm-content { --decay-dot: 36%; }
+.decay-3 .markdown-preview-section,
+.decay-3 .cm-content { --decay-dot: 27%; }
+.decay-4 .markdown-preview-section,
+.decay-4 .cm-content { --decay-dot: 18%; }
+.decay-5 .markdown-preview-section,
+.decay-5 .cm-content { --decay-dot: 10%; }
+
+/* Reading view and live preview both, so the effect holds while you type. */
+.decay-1 .markdown-preview-section p,
+.decay-2 .markdown-preview-section p,
+.decay-3 .markdown-preview-section p,
+.decay-4 .markdown-preview-section p,
+.decay-5 .markdown-preview-section p,
+.decay-1 .markdown-preview-section li,
+.decay-2 .markdown-preview-section li,
+.decay-3 .markdown-preview-section li,
+.decay-4 .markdown-preview-section li,
+.decay-5 .markdown-preview-section li,
+.decay-1 .cm-line,
+.decay-2 .cm-line,
+.decay-3 .cm-line,
+.decay-4 .cm-line,
+.decay-5 .cm-line {
+  -webkit-mask-image: radial-gradient(circle at center,
+                      #000 var(--decay-dot), transparent calc(var(--decay-dot) + 1%));
+  mask-image: radial-gradient(circle at center,
+              #000 var(--decay-dot), transparent calc(var(--decay-dot) + 1%));
+  -webkit-mask-size: 3px 3px;
+  mask-size: 3px 3px;
+}
+
+/* Headings stay legible. You still need to find the note. */
+.decay-1 .markdown-preview-section h1, .decay-1 .markdown-preview-section h2,
+.decay-2 .markdown-preview-section h1, .decay-2 .markdown-preview-section h2,
+.decay-3 .markdown-preview-section h1, .decay-3 .markdown-preview-section h2,
+.decay-4 .markdown-preview-section h1, .decay-4 .markdown-preview-section h2,
+.decay-5 .markdown-preview-section h1, .decay-5 .markdown-preview-section h2 {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* A note that declares stale_when has been thought about. Give it a mark. */
+.has-expiry .markdown-preview-section::before {
+  content: "this note declares when it stops being true";
+  display: block;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .45;
+  margin-bottom: 1.4em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: .6em;
+}
+
+/* The file explorer: cold files recede, so the vault shows its own temperature. */
+.nav-file-title[data-path$=".md"].is-cold { opacity: .45; }

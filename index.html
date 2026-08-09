@@ -124,7 +124,7 @@ footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
     <b>Not one file names a human as its only author.</b> Seven name a human at all, and every one
     of those is joint with a machine. Fifty-one declare nothing.</dd></div>
   <div><dt>95%</dt><dd>carry no expiry. Only 35 files say <code>stale_when</code>. Only 27 say
-    <code>as_of</code>. Meanwhile <b>419 declare a <code>status</code></b> — so the vault is eleven
+    <code>as_of</code>. Meanwhile <b>419 declare a <code>status</code></b>. So the vault is eleven
     times more willing to say a thing is live than to say when it stops being live.</dd></div>
   <div><dt>85%</dt><dd>have not been touched in seven days. Sixty-two are older than ninety days.
     Cold is not dead. Cold and undated is different.</dd></div>
@@ -383,7 +383,7 @@ function renderYours(r,isSample){
     [pct(r.machine), `of your files declare a machine wrote them. That is ${r.machine} of ${r.n}.
       <b>${r.human} name a human.</b> ${r.noSrc} declare nothing at all.`],
     [pct(r.n-r.stale), `carry no expiry. Only ${r.stale} say <code>stale_when</code>,
-      only ${r.asOf} say <code>as_of</code> — while ${r.status} declare a <code>status</code>.`],
+      only ${r.asOf} say <code>as_of</code>, while ${r.status} declare a <code>status</code>.`],
     [pct(r.cold), `have not been touched in seven days. ${r.age["90+ days"]} are older than ninety days.`]
   ];
   document.getElementById("yoursNums").innerHTML=rows.map(([d,t])=>
