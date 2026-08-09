@@ -232,18 +232,88 @@ footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
 
 <hr>
 
-<h2>What I would build next</h2>
+<h2>Who did this before me</h2>
 
 <p>
-  Not another reader. <strong>Provenance.</strong> Three questions no markdown tool answers today,
-  and all three are answerable from files you already have: which agent wrote this line, what
-  changed in the vault while you slept, and has anything ever verified this claim or has it only
-  been repeated.
+  Almost none of the six above is new, and the first one has direct prior art. Digital gardeners
+  have signalled note maturity for years. <a href="https://maggieappleton.com/garden-history">Maggie
+  Appleton</a> marks notes 🌱 seedling, 🌿 budding, 🌳 evergreen, and shows
+  <em>"the dates I planted and last tended a post"</em>. <a href="https://gwern.net">Gwern</a>
+  ships a start date, a stage tag and a <strong>certainty tag</strong>. Devon Zuegel ships
+  <em>epistemic status</em> and <em>epistemic effort</em>. Time travel is git. The diff is a diff.
+  One card at a time is every review queue since Anki.
 </p>
 
 <p>
-  The first two are already sitting in session transcripts and git history. The third is the hard
-  one and it is the one that matters.
+  <strong>I built them anyway because I wanted to see them running, and then the measurement showed
+  me the interesting thing was somewhere else.</strong>
+</p>
+
+<hr>
+
+<h2>Where the old conventions break</h2>
+
+<p class="lead">
+  Every convention above assumes an author who is capable of being uncertain.
+</p>
+
+<p>
+  Gwern can write "I am sixty per cent sure of this" because Gwern knows. Epistemic status works
+  because a person writing at 2am knows the difference between a hunch and a result.
+  <strong>Four hundred and eighty of my files were written by a machine, and it declared
+  <code>status: live</code> on almost all of them.</strong> Not because they were all true, but
+  because a model asked to fill in a status field fills it in.
+</p>
+
+<p>
+  So self-declared confidence stops working the moment the author is not a person. That is what
+  the seventy-eight per cent actually means, and it is the only thing on this page I have not seen
+  said elsewhere.
+</p>
+
+<h2>Three things that follow, none of which exist</h2>
+
+<h3>Make <code>stale_when</code> executable</h3>
+
+<p>
+  Today <code>stale_when</code> is a sentence a human reads: <em>"stale when the audit lands."</em>
+  Nothing can act on it. Make it a command instead, and the file can test its own claim:
+</p>
+
+<p style="margin-bottom:.4rem"><code>stale_when: !cmd git grep -q CUSTODY_RETIRED || exit 1</code></p>
+
+<p>
+  Now the note is not asserting that it is fresh. It is naming the observation that would prove it
+  stale, in a form something else can run. A stale note stops being a matter of opinion and starts
+  being a failing test. <strong>This is the piece I think is genuinely missing.</strong>
+</p>
+
+<h3>Measure the variance of declared confidence, not the level</h3>
+
+<p>
+  A vault where every note says <code>status: live</code> is not a confident vault. It is a vault
+  whose author never judged anything. <strong>Low variance in declared confidence is itself the rot
+  signal</strong>, and it is only visible in aggregate, which is why nobody has looked.
+</p>
+
+<h3>Separate what an agent asserted from what an agent checked</h3>
+
+<p>
+  An agent that ran a command and pasted the output wrote something different from an agent that
+  simply continued the sentence. Both land in the file looking identical. The transcripts know
+  which was which. Nothing renders it.
+</p>
+
+<hr>
+
+<h2>What I would build next</h2>
+
+<p>
+  Not another reader. <strong>A verification record.</strong> Not how sure the author feels, but
+  what checked this claim, when, and what it returned. Three questions no markdown tool answers,
+  and all three are answerable from files that already exist: which agent wrote this line, what
+  changed in the vault while you slept, and has anything ever tested this or has it only been
+  repeated.
 </p>
 
 <footer>
