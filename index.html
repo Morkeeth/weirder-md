@@ -142,6 +142,23 @@ input[type=range]{accent-color:var(--ink);width:210px}
 .score .n{font-family:var(--body);font-weight:800;font-size:30px;line-height:1;display:block;font-variant-numeric:tabular-nums}
 .score .l{font-family:var(--ui);font-size:9px;color:var(--ink-3);margin-top:6px;display:block}
 
+/* ---------- vault readouts ---------- */
+.vault{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:14px;margin-top:20px}
+.vcard{border:1px solid var(--ink);padding:16px 18px 18px;background:var(--win);border-top:7px solid var(--c)}
+.vlabel{font-family:var(--ui);font-size:9px;color:var(--ink-3);display:block;letter-spacing:.04em}
+.vnum{font-family:var(--body);font-weight:800;font-size:56px;line-height:.95;display:block;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.vsay{margin:0 0 10px;font-size:15px;color:var(--ink-2);line-height:1.5}
+.vsay code{font-family:var(--ui);font-size:11px;background:#EFEFEF;padding:1px 4px;border:1px solid #DDD}
+.vsay strong{color:var(--ink)}
+.bars{margin:6px 0 12px;display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:82px 1fr 34px;align-items:center;gap:7px;
+  font-family:var(--ui);font-size:9px;color:var(--ink-2)}
+.bar i{display:block;height:11px;background:var(--c);border:1px solid var(--ink);min-width:2px}
+.bar b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.spark{display:flex;align-items:flex-end;gap:3px;height:56px;margin:8px 0 12px;
+  border-bottom:1px solid var(--ink);padding-bottom:1px}
+.spark span{flex:1;background:var(--c);border:1px solid var(--ink);border-bottom:0;min-height:2px}
+.spark span.zero{background:repeating-linear-gradient(45deg,#fff 0 3px,var(--red) 3px 4px)}
 footer{font-family:var(--ui);font-size:10px;line-height:2;color:var(--ink-2)}
 footer a{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -175,6 +192,60 @@ footer a{color:var(--ink)}
 <section class="win stage" id="stage" hidden>
   <div class="title"><span class="box"></span><span class="stripes"></span><span class="label" id="stageLabel"></span><span class="stripes"></span></div>
   <div class="pad" id="stagePad"></div>
+</section>
+
+<section class="win">
+  <div class="title"><span class="box"></span><span class="stripes"></span><span class="label">one real vault · 614 files · measured 9 aug 2026</span><span class="stripes"></span></div>
+  <div class="pad">
+    <h2 style="margin-bottom:6px">Four things a vault knows about itself</h2>
+    <p class="explain">
+      The six above are views of a document. These four are measurements of a whole vault, and they
+      are the more useful half. Every number here comes from one real Obsidian vault, counted today.
+      No file names and no file contents are shown, because they are not mine to publish.
+    </p>
+
+    <div class="vault">
+      <article class="vcard" style="--c:var(--red)">
+        <span class="vlabel">Who writes your second brain</span>
+        <span class="vnum">78%</span>
+        <p class="vsay">of the vault declares <code>source: claude-code</code>. 480 files of 614.</p>
+        <div class="bars" id="authors"></div>
+        <p class="vsay"><strong>Zero files name a human as the sole author.</strong> Seven name a
+        human at all, and all seven are joint with a machine. 51 declare nothing.</p>
+      </article>
+
+      <article class="vcard" style="--c:var(--blue)">
+        <span class="vlabel">When does this stop being true</span>
+        <span class="vnum">95%</span>
+        <p class="vsay">of files carry no expiry condition. Only 35 declare
+        <code>stale_when</code>. Only 27 declare <code>as_of</code>.</p>
+        <p class="vsay">Meanwhile 419 declare a <code>status</code>. The vault is eleven times more
+        willing to say a thing is <em>live</em> than to say when it stops being live.</p>
+        <p class="vsay"><strong>This is why fading by age is the wrong idea.</strong> Age is a weak
+        proxy. Unchecked is the real signal, and almost nothing here records a check.</p>
+      </article>
+
+      <article class="vcard" style="--c:var(--green)">
+        <span class="vlabel">What moved while you slept</span>
+        <span class="vnum" id="nightn">—</span>
+        <p class="vsay">files changed in the last mirrored night. The vault commits itself to git
+        every night at about 03:30, and no one has ever read the diff.</p>
+        <div class="spark" id="spark" aria-label="files changed per nightly mirror"></div>
+        <p class="vsay">Twelve mirrors. The gap on 9 August is real: the backup failed that night
+        and reported success. It was fixed the same day.</p>
+      </article>
+
+      <article class="vcard" style="--c:var(--orange)">
+        <span class="vlabel">How much of it is cold</span>
+        <span class="vnum">85%</span>
+        <p class="vsay">of files have not been touched in the last seven days.</p>
+        <div class="bars" id="ages"></div>
+        <p class="vsay">A cold file is not a dead file. But a cold file with no
+        <code>stale_when</code>, written by a machine, that an agent still loads every morning, is
+        the exact shape of a confident lie.</p>
+      </article>
+    </div>
+  </div>
 </section>
 
 <footer>
@@ -328,6 +399,30 @@ function open(idx){
   d.build(pad.querySelector("#mount"));
 }
 open(0);
+
+/* ---------- vault readouts: every number counted from one real vault, 9 Aug 2026 ---------- */
+const AUTHORS=[["claude-code",480],["bagel-hq",34],["no source",51],["codex",5],["x-engine",4],["with a human",7]];
+const AGES=[["0-7 days",93],["8-30 days",259],["31-90 days",200],["90+ days",62]];
+const NIGHTS=[5,7,7,9,9,10,13,2,7,13,17,0]; // oldest to newest; the 0 is the night the backup failed
+
+function bars(id,rows){
+  const max=Math.max(...rows.map(r=>r[1]));
+  document.getElementById(id).innerHTML=rows.map(([k,v])=>
+    `<span class="bar"><span>${k}</span><i style="width:${Math.round(v/max*100)}%"></i><b>${v}</b></span>`
+  ).join("");
+}
+bars("authors",AUTHORS);
+bars("ages",AGES);
+
+(function(){
+  const max=Math.max(...NIGHTS);
+  document.getElementById("spark").innerHTML=NIGHTS.map(n=>
+    n===0?`<span class="zero" style="height:100%" title="mirror failed"></span>`
+         :`<span style="height:${Math.round(n/max*100)}%" title="${n} files"></span>`
+  ).join("");
+  const last=[...NIGHTS].reverse().find(n=>n>0);
+  document.getElementById("nightn").textContent=last;
+})();
 </script>
 </body>
 </html>
