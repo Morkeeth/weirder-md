@@ -7,214 +7,181 @@
 <meta name="description" content="Six unusual interactions with plain .md files. Decay, time travel, diff-as-page, one card, contradiction, game state.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ground:#1B1917;
-  --ground-2:#232020;
-  --panel:#2B2725;
-  --bone:#E6DFD2;
-  --bone-dim:#A9A196;
-  --grey:#6B6660;
-  --vermilion:#E8442A;
-  --sepia:#9A7550;
-  --line:#3A3532;
+  /* 1977 six-colour, the only palette that is fun without being anyone's brand */
+  --green:#5FB343; --yellow:#F6BE23; --orange:#F07E1B; --red:#DE3A3E;
+  --purple:#8E3E96; --blue:#1E97D2;
 
-  --display:"Fraunces",Georgia,serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --desk:#C9C9C9;
+  --win:#FFFFFF;
+  --ink:#000000;
+  --ink-2:#4A4A4A;
+  --ink-3:#7C7C7C;
+  --rule:#000000;
+
+  --ui:"Silkscreen",ui-monospace,monospace;
+  --body:"Bricolage Grotesque",-apple-system,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  background:var(--ground);
-  color:var(--bone);
-  font-family:var(--display);
-  font-optical-sizing:auto;
-  font-size:17px;
-  line-height:1.55;
+  /* the real System 7 desktop: a 2px checkerboard, not a gradient */
+  background-color:var(--desk);
+  background-image:
+    linear-gradient(45deg,#BDBDBD 25%,transparent 25%,transparent 75%,#BDBDBD 75%),
+    linear-gradient(45deg,#BDBDBD 25%,transparent 25%,transparent 75%,#BDBDBD 75%);
+  background-size:4px 4px;
+  background-position:0 0,2px 2px;
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:17px;line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
-/* the halftone that sits over everything, the way a printed sheet does */
-body::before{
-  content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
-  background-image:radial-gradient(rgba(0,0,0,.55) 0.5px, transparent 0.6px);
-  background-size:3px 3px;
-  opacity:.5;mix-blend-mode:multiply;
+.wrap{max-width:1080px;margin:0 auto;padding:26px 16px 70px}
+
+/* ---------- window ---------- */
+.win{background:var(--win);border:1px solid var(--ink);margin-bottom:22px}
+.title{
+  display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid var(--ink);padding:4px 8px;background:var(--win);
 }
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px 90px}
+/* the classic pinstripe title bar */
+.title .stripes{
+  flex:1;height:11px;
+  background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px 3px);
+}
+.title .label{
+  font-family:var(--ui);font-size:12px;background:var(--win);padding:0 8px;white-space:nowrap;
+}
+.title .box{width:11px;height:11px;border:1px solid var(--ink);background:var(--win);flex:none}
+.win .pad{padding:22px}
 
 /* ---------- masthead ---------- */
-header.top{padding:64px 0 30px}
-.eyebrow{
-  font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
-  color:var(--vermilion);margin:0 0 18px;
-}
 h1{
-  font-family:var(--display);font-weight:900;font-style:italic;
-  font-size:clamp(46px,9vw,116px);line-height:.88;letter-spacing:-.02em;
-  margin:0;text-wrap:balance;
+  font-family:var(--body);font-weight:800;font-size:clamp(34px,6.4vw,68px);
+  line-height:.95;letter-spacing:-.025em;margin:0;text-wrap:balance;
 }
-h1 em{font-style:normal;font-weight:300;color:var(--bone-dim)}
-.standfirst{max-width:60ch;color:var(--bone-dim);font-size:19px;margin:26px 0 0}
-blockquote.kepano{
-  margin:30px 0 0;padding:16px 0 16px 20px;border-left:3px solid var(--vermilion);
-  max-width:62ch;font-style:italic;color:var(--bone);
+h1 .hl{background:var(--yellow);padding:0 .12em}
+.standfirst{max-width:58ch;margin:18px 0 0;font-size:18px;color:var(--ink-2)}
+blockquote{
+  margin:20px 0 0;padding:12px 14px;border:1px solid var(--ink);background:#F4F4F4;
+  max-width:60ch;font-size:16px;
 }
-blockquote.kepano cite{
-  display:block;margin-top:8px;font-family:var(--mono);font-style:normal;
-  font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--grey);
-}
+blockquote cite{display:block;margin-top:8px;font-family:var(--ui);font-size:11px;color:var(--ink-3);font-style:normal}
 
-/* ---------- the finder ---------- */
-.finder{
-  margin:52px 0 0;background:var(--ground-2);
-  border:1px solid var(--line);border-radius:9px;overflow:hidden;
-  box-shadow:0 24px 60px rgba(0,0,0,.5);
-}
-.chrome{
-  display:flex;align-items:center;gap:9px;padding:11px 14px;
-  background:var(--panel);border-bottom:1px solid var(--line);
-}
-.dot{width:11px;height:11px;border-radius:50%;background:#4A4441}
-.dot.r{background:#C4503C}.dot.y{background:#B08A3E}.dot.g{background:#5B7F52}
-.chrome .path{
-  margin-left:12px;font-family:var(--mono);font-size:11.5px;color:var(--grey);
-  letter-spacing:.04em;
-}
-.grid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));
-  gap:4px;padding:22px;
-}
+/* ---------- folder grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;padding:18px}
 .folder{
-  background:none;border:1px solid transparent;border-radius:6px;
-  padding:18px 12px 15px;cursor:pointer;text-align:center;color:inherit;
-  font:inherit;display:flex;flex-direction:column;align-items:center;gap:12px;
-  transition:background .14s ease,border-color .14s ease;
+  background:none;border:1px solid transparent;padding:14px 8px 12px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:9px;font:inherit;color:inherit;
 }
-.folder:hover{background:rgba(232,68,42,.07);border-color:rgba(232,68,42,.35)}
-.folder[aria-selected="true"]{background:rgba(232,68,42,.14);border-color:var(--vermilion)}
-.folder:focus-visible{outline:2px solid var(--vermilion);outline-offset:2px}
-.folder .ico{width:88px;height:70px;position:relative;filter:saturate(.2)}
-.folder .name{
-  font-family:var(--mono);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
-  color:var(--bone);line-height:1.35;
-}
-.folder .n{display:block;font-size:10px;color:var(--grey);letter-spacing:.09em;margin-top:5px}
+.folder:hover{background:#EFEFEF;border-color:var(--ink)}
+.folder[aria-selected="true"]{background:var(--c);border-color:var(--ink)}
+.folder[aria-selected="true"] .name{background:var(--ink);color:var(--win)}
+.folder:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.folder svg{display:block}
+.name{font-family:var(--ui);font-size:11px;line-height:1.5;padding:1px 5px;text-align:center}
+.sub{font-family:var(--ui);font-size:9px;color:var(--ink-3);margin-top:3px}
 
 /* ---------- stage ---------- */
-.stage{border-top:1px solid var(--line);padding:0}
 .stage[hidden]{display:none}
-.stage-head{
-  display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;
-  padding:24px 24px 0;
+.stage .pad{padding:22px}
+.claimbar{
+  display:inline-block;font-family:var(--ui);font-size:11px;
+  background:var(--c,var(--yellow));border:1px solid var(--ink);padding:4px 8px;margin-bottom:14px;
 }
-.stage-head h2{
-  font-family:var(--display);font-style:italic;font-weight:800;
-  font-size:34px;margin:0;letter-spacing:-.01em;
-}
-.stage-head .claim{color:var(--vermilion);font-size:15px;font-style:italic}
-.stage-body{padding:18px 24px 30px;display:grid;gap:20px}
-.explain{color:var(--bone-dim);max-width:70ch;margin:0;font-size:16px}
-.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;
-  font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey)}
-input[type=range]{accent-color:var(--vermilion);width:230px}
-.btn{
-  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-  background:var(--vermilion);color:#1B1917;border:0;padding:9px 15px;border-radius:3px;cursor:pointer;font-weight:600;
-}
-.btn.ghost{background:transparent;color:var(--bone);border:1px solid var(--line)}
-.btn:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+h2{font-family:var(--body);font-weight:800;font-size:30px;margin:0 0 8px;letter-spacing:-.02em}
+.explain{max-width:68ch;color:var(--ink-2);margin:0 0 20px;font-size:16.5px}
 
-.doc{
-  background:var(--ground);border:1px solid var(--line);border-radius:5px;
-  padding:26px 28px;max-width:74ch;
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px;
+  font-family:var(--ui);font-size:11px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--ink);width:210px}
+.btn{
+  font-family:var(--ui);font-size:11px;background:var(--win);color:var(--ink);
+  border:1px solid var(--ink);padding:7px 13px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);
 }
-.doc h3{font-family:var(--display);font-style:italic;font-size:23px;margin:0 0 4px}
-.doc .fm{
-  font-family:var(--mono);font-size:11px;color:var(--sepia);letter-spacing:.05em;
-  border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:16px;
-}
-.blk{margin:0 0 15px;position:relative}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.go{background:var(--c,var(--yellow))}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.doc{border:1px solid var(--ink);padding:20px 22px;max-width:72ch;background:var(--win)}
+.doc h3{font-family:var(--ui);font-size:12px;margin:0 0 3px}
+.fm{font-family:var(--ui);font-size:10px;color:var(--ink-3);border-bottom:1px dashed var(--ink);padding-bottom:10px;margin-bottom:14px}
+.blk{margin:0 0 13px}
 /* real erosion: a dot mask eats the glyphs. not opacity. */
 .blk[data-age]{
-  -webkit-mask-image:radial-gradient(circle at center, #000 var(--r,60%), transparent var(--r2,61%));
-  mask-image:radial-gradient(circle at center, #000 var(--r,60%), transparent var(--r2,61%));
+  -webkit-mask-image:radial-gradient(circle at center,#000 var(--r,60%),transparent calc(var(--r,60%) + 1%));
+  mask-image:radial-gradient(circle at center,#000 var(--r,60%),transparent calc(var(--r,60%) + 1%));
   -webkit-mask-size:3px 3px;mask-size:3px 3px;
-  -webkit-mask-repeat:repeat;mask-repeat:repeat;
 }
-.age-tag{
-  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--grey);display:block;margin-top:4px;
-}
-.age-tag.dead{color:var(--vermilion)}
+.age-tag{display:block;font-family:var(--ui);font-size:9px;color:var(--ink-3);margin-top:4px}
+.age-tag.dead{color:var(--red)}
 
-.diffline{padding:2px 8px;border-left:3px solid transparent;font-size:16px}
-.diffline.add{border-color:#5B7F52;background:rgba(91,127,82,.13)}
-.diffline.del{border-color:var(--vermilion);background:rgba(232,68,42,.11);text-decoration:line-through;color:var(--bone-dim)}
-.diffline.same{color:var(--grey)}
+.diffline{padding:2px 8px;border-left:4px solid transparent;font-size:16px;margin:0}
+.diffline.add{border-color:var(--green);background:#E8F5E3}
+.diffline.del{border-color:var(--red);background:#FBE7E7;text-decoration:line-through;color:var(--ink-3)}
+.diffline.same{color:var(--ink-3)}
 
-.card{
-  background:var(--ground);border:1px solid var(--line);border-radius:5px;
-  padding:38px 32px;min-height:230px;display:flex;flex-direction:column;justify-content:center;
-  max-width:60ch;
-}
-.card p{margin:0;font-size:22px;line-height:1.4}
-.card .meta{font-family:var(--mono);font-size:11px;color:var(--grey);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
-.card.spiked{animation:spike .42s cubic-bezier(.4,0,.6,1) forwards}
-@keyframes spike{
-  0%{transform:translateY(0) rotate(0);opacity:1}
-  100%{transform:translateY(120px) rotate(-4deg);opacity:0}
-}
+.card{border:1px solid var(--ink);padding:32px 26px;min-height:190px;max-width:56ch;
+  display:flex;flex-direction:column;justify-content:center;background:var(--win)}
+.card p{margin:0;font-size:21px;line-height:1.4}
+.card .meta{font-family:var(--ui);font-size:10px;color:var(--ink-3);margin-bottom:12px}
+.card.spiked{animation:spike .4s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes spike{to{transform:translateY(110px) rotate(-3deg);opacity:0}}
 
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:820px){.pair{grid-template-columns:1fr}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:780px){.pair{grid-template-columns:1fr}}
 .pair .doc{max-width:none}
-.clash{background:rgba(232,68,42,.16);border-bottom:2px solid var(--vermilion);padding:1px 3px}
+.clash{background:var(--yellow);box-shadow:0 2px 0 var(--red)}
 
-.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.score div{background:var(--ground);padding:15px 17px}
-.score .n{font-family:var(--display);font-weight:900;font-size:33px;line-height:1;display:block;font-variant-numeric:tabular-nums}
-.score .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--grey);margin-top:6px;display:block}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:0;border:1px solid var(--ink)}
+.score div{padding:13px 15px;border-right:1px solid var(--ink)}
+.score div:last-child{border-right:0}
+.score .n{font-family:var(--body);font-weight:800;font-size:30px;line-height:1;display:block;font-variant-numeric:tabular-nums}
+.score .l{font-family:var(--ui);font-size:9px;color:var(--ink-3);margin-top:6px;display:block}
 
-footer{margin-top:60px;padding-top:26px;border-top:1px solid var(--line);
-  font-family:var(--mono);font-size:11.5px;color:var(--grey);letter-spacing:.05em;max-width:70ch;line-height:1.7}
-footer a{color:var(--bone-dim)}
+footer{font-family:var(--ui);font-size:10px;line-height:2;color:var(--ink-2)}
+footer a{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<header class="top">
-  <p class="eyebrow">Six interactions · plain .md · no database</p>
-  <h1>Markdown is<br><em>weirder</em> than<br>your app.</h1>
-  <p class="standfirst">
-    Every markdown tool renders the same view: the file, as it is, now. But a .md file already
-    carries a timestamp, a history, a frontmatter block and a neighbour that contradicts it.
-    Nothing reads any of that. Here are six that do.
-  </p>
-  <blockquote class="kepano">
-    “my advice to people making .md apps: make it weirder! .md is the Schelling point. what the
-    market wants is more unique and diverse ways to interact with existing .md files”
-    <cite>@kepano · May 5</cite>
-  </blockquote>
-</header>
-
-<section class="finder">
-  <div class="chrome">
-    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-    <span class="path">~/vault/ideas/weirder</span>
+<section class="win">
+  <div class="title"><span class="box"></span><span class="stripes"></span><span class="label">weirder.md</span><span class="stripes"></span></div>
+  <div class="pad">
+    <h1>Markdown is <span class="hl">weirder</span><br>than your app.</h1>
+    <p class="standfirst">
+      Every markdown tool renders one view: the file, as it is, now. But a .md file already carries
+      a date, a history, a frontmatter block, and a neighbour that contradicts it. Nothing reads any
+      of that. Here are six that do.
+    </p>
+    <blockquote>
+      “my advice to people making .md apps: make it weirder! .md is the Schelling point. what the
+      market wants is more unique and diverse ways to interact with existing .md files”
+      <cite>@kepano · May 5</cite>
+    </blockquote>
   </div>
+</section>
+
+<section class="win">
+  <div class="title"><span class="box"></span><span class="stripes"></span><span class="label">6 items</span><span class="stripes"></span></div>
   <div class="grid" id="grid" role="tablist" aria-label="Six markdown interactions"></div>
-  <div class="stage" id="stage" hidden></div>
+</section>
+
+<section class="win stage" id="stage" hidden>
+  <div class="title"><span class="box"></span><span class="stripes"></span><span class="label" id="stageLabel"></span><span class="stripes"></span></div>
+  <div class="pad" id="stagePad"></div>
 </section>
 
 <footer>
-  Built in one sitting as a reply, not a product. Everything runs in the page: no server, no
-  upload, no storage. The markdown shown is real text about this page, never lorem.
-  <br><br>
-  Source: <a href="https://github.com/Morkeeth/weirder-md">github.com/Morkeeth/weirder-md</a> ·
-  by <a href="https://x.com/morkeeth">@morkeeth</a>
+  built in one sitting as a reply, not a product · everything runs in the page: no server, no upload, no storage<br>
+  the markdown is real text about this page, never lorem ·
+  <a href="https://github.com/Morkeeth/weirder-md">source</a> ·
+  <a href="https://x.com/morkeeth">@morkeeth</a>
 </footer>
 
 </div>
@@ -222,268 +189,144 @@ footer a{color:var(--bone-dim)}
 <script>
 "use strict";
 
-/* ---------------- folder icon: a macOS folder, halftoned ---------------- */
-function folderSVG(tint){
-  return `<svg viewBox="0 0 88 70" width="88" height="70" aria-hidden="true">
-    <defs>
-      <pattern id="ht${tint}" width="3" height="3" patternUnits="userSpaceOnUse">
-        <circle cx="1.5" cy="1.5" r="1.05" fill="rgba(0,0,0,.42)"/>
-      </pattern>
-    </defs>
-    <path d="M3 12a5 5 0 0 1 5-5h22l7 8h28a5 5 0 0 1 5 5v42a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"
-          fill="${tint}"/>
-    <path d="M3 12a5 5 0 0 1 5-5h22l7 8h28a5 5 0 0 1 5 5v42a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"
-          fill="url(#ht${tint})"/>
-    <path d="M3 20h82v3H3z" fill="rgba(0,0,0,.22)"/>
+function folderSVG(c){
+  return `<svg viewBox="0 0 76 58" width="76" height="58" aria-hidden="true">
+    <defs><pattern id="d${c.slice(1)}" width="2" height="2" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="rgba(0,0,0,.30)"/>
+      <rect x="1" y="1" width="1" height="1" fill="rgba(0,0,0,.30)"/>
+    </pattern></defs>
+    <path d="M2 9h22l6 6h44v41H2z" fill="${c}" stroke="#000" stroke-width="2"/>
+    <path d="M2 9h22l6 6h44v41H2z" fill="url(#d${c.slice(1)})"/>
+    <path d="M2 20h72" stroke="#000" stroke-width="1.5"/>
   </svg>`;
 }
 
-/* ---------------- real markdown, about this page ---------------- */
-const AGED = [
-  { t:"The claim: a document should show its own age.", d:0 },
-  { t:"This page was written on 9 August 2026, in one sitting, as a reply to a tweet.", d:0 },
-  { t:"Vercel is the host. The whole thing is one HTML file with no build step.", d:40 },
-  { t:"The palette came from a screenshot of a YouTube thumbnail: halftone folders on charcoal.", d:120 },
-  { t:"Fraunces carries every heading. IBM Plex Mono carries every date and path.", d:240 },
-  { t:"The first version of this paragraph claimed the effect was opacity. It is a mask.", d:420 }
+const AGED=[
+ {t:"The claim: a document should show its own age.",d:0},
+ {t:"This page was written on 9 August 2026, in one sitting, as a reply to a tweet.",d:0},
+ {t:"Vercel hosts it. The whole thing is one HTML file with no build step.",d:40},
+ {t:"The palette is the 1977 Apple six-colour stripe. The desktop is a real 2px checkerboard.",d:120},
+ {t:"The first skin was charcoal and coral. Oscar killed it: too close to somebody else's brand.",d:240},
+ {t:"An earlier draft of this line claimed the effect was opacity. It is a mask.",d:420}
+];
+const V1=["# Relay","status: live","The escrow contract holds user funds on-chain.","Payouts settle from the escrow after verification.","Do not open self-funding until the owner key moves off the hot wallet."];
+const V2=["# Favour","status: live","Custody is retired. No new funds enter the escrow.","Payouts settle as a plain transfer from the relayer wallet.","Do not open self-funding until the owner key moves off the hot wallet."];
+const CARDS=[
+ {m:"todo.md · line 41 · 102 days old",t:"Collapse the Relay folder: 43 files, six documents called the plan, into one home doc."},
+ {m:"todo.md · line 58 · 34 days old", t:"Read the World Dev Rewards criteria at the source. Everything below it depends on this."},
+ {m:"todo.md · line 12 · 2 days old",  t:"Message the two people who can unfreeze the store review. The draft is already written."}
 ];
 
-const V1 = [
-  "# Relay",
-  "status: live",
-  "The escrow contract holds user funds on-chain.",
-  "Payouts settle from the escrow after verification.",
-  "Do not open self-funding until the owner key moves off the hot wallet."
-];
-const V2 = [
-  "# Favour",
-  "status: live",
-  "Custody is retired. No new funds enter the escrow.",
-  "Payouts settle as a plain transfer from the relayer wallet.",
-  "Do not open self-funding until the owner key moves off the hot wallet."
-];
-
-const CARDS = [
-  { m:"todo.md · line 41 · 102 days old", t:"Collapse the Relay folder: 43 files, six documents called the plan, into one home doc." },
-  { m:"todo.md · line 58 · 34 days old",  t:"Read the World Dev Rewards criteria at the source. Everything below it depends on this." },
-  { m:"todo.md · line 12 · 2 days old",   t:"Message the two people who can unfreeze the store review. The draft is already written." }
+const DOCS=[
+ {id:"decay",c:"#DE3A3E",n:"6 blocks",name:"Decay",claim:"Loss should look like loss.",
+  explain:"Markdown frontmatter already carries a date. Nothing renders it. Here a block erodes as it ages: a dot mask eats the glyphs until the text is physically gone. Not opacity. Drag the slider forward and watch which claim you stop trusting first.",build:decay},
+ {id:"travel",c:"#1E97D2",n:"2 revisions",name:"Time travel",claim:"A file is a time series.",
+  explain:"Every .md in a git repo already has a history, and no app reads it. This holds one file at two moments and lets you scrub. The lines that changed carry the rot. The rest was always true.",build:travel},
+ {id:"diff",c:"#5FB343",n:"3 changed",name:"Diff is the page",claim:"Show what moved.",
+  explain:"A file is a stream, not a snapshot. Every tool shows the snapshot, which is the one view you can reconstruct yourself. This shows only the delta and says how many lines it hid.",build:diff},
+ {id:"card",c:"#F6BE23",n:"3 items",name:"One card",claim:"A scrollable list gets ignored.",
+  explain:"One block fills the screen. Keep it or spike it. No third option and no scrolling past. The spike is the sub-editor's word for the metal spike that killed copy. Deletion should feel like something.",build:card},
+ {id:"clash",c:"#8E3E96",n:"2 files",name:"Contradiction",claim:"Two files, one truth.",
+  explain:"Vaults rot by contradiction: an old file and a new file both sound authoritative. Put them side by side, match the claims, and the disagreement is visible without reading either closely.",build:clash},
+ {id:"game",c:"#F07E1B",n:"YAML",name:"Game state",claim:"It is only YAML. Score it.",
+  explain:"Frontmatter is a key-value store nobody reads back. Predicted a value, then recorded the real one? That is a calibration score. A file that keeps score against its own past self beats a checkbox.",build:game}
 ];
 
-const DOCS = [
-  {
-    id:"decay", tint:"#E8442A", n:"6 blocks",
-    name:"Decay",
-    title:"Decay",
-    claim:"Information loss should look like information loss.",
-    explain:"Markdown frontmatter already carries a date. Nothing renders it. Here, a block erodes as it ages: a dot mask eats the glyphs until the text is physically gone. This is not opacity. Drag the slider to move the reading date forward and watch which claims you stop trusting first.",
-    build: decayDemo
-  },
-  {
-    id:"travel", tint:"#9A7550", n:"2 revisions",
-    name:"Time travel",
-    title:"Time travel",
-    claim:"Every .md in a git repo is already a time series.",
-    explain:"No markdown app reads its own history. This one holds the same file at two moments and lets you scrub between them. The lines that changed carry the rot. Everything else was always true.",
-    build: travelDemo
-  },
-  {
-    id:"diff", tint:"#5B7F52", n:"3 changed",
-    name:"Diff is the page",
-    title:"The diff is the page",
-    claim:"Show what changed, not what is.",
-    explain:"A file is a stream, not a snapshot. Every tool shows you the snapshot, which is the one view you can reconstruct yourself. This shows only the delta, and hides the lines that did not move.",
-    build: diffDemo
-  },
-  {
-    id:"card", tint:"#B08A3E", n:"3 items",
-    name:"One card",
-    title:"One card, and a spike",
-    claim:"A list you can scroll is a list you can ignore.",
-    explain:"One block fills the screen. You keep it or you spike it, and there is no third option and no scrolling past. The spike is the old sub-editor's word for the metal spike that killed copy. Deletion should feel like something.",
-    build: cardDemo
-  },
-  {
-    id:"clash", tint:"#7A6E9A", n:"2 files",
-    name:"Contradiction",
-    title:"Files that disagree",
-    claim:"Two documents, one truth, nobody checking.",
-    explain:"Markdown vaults rot by contradiction: an old file and a new file both sound authoritative. Put them side by side, match the claims, and the disagreement is visible without reading either one closely.",
-    build: clashDemo
-  },
-  {
-    id:"game", tint:"#4E7E86", n:"YAML",
-    name:"Game state",
-    title:"Frontmatter as game state",
-    claim:"It is only YAML. Score it.",
-    explain:"Frontmatter is a key-value store nobody reads back. Predicted a value, then recorded the real one? That is a calibration score. A file that keeps score against its own past self is a stranger thing than a checkbox.",
-    build: gameDemo
-  }
-];
-
-/* ---------------- demos ---------------- */
-function el(h){const d=document.createElement("div");d.innerHTML=h.trim();return d.firstElementChild;}
-
-function decayDemo(root){
-  root.innerHTML = `
-    <div class="controls">
-      <label for="dslider">Reading date, days after writing</label>
-      <input type="range" id="dslider" min="0" max="500" value="0">
-      <output id="dout" style="font-family:var(--mono);color:var(--vermilion)">day 0</output>
-    </div>
-    <div class="doc">
-      <h3>weirder.md</h3>
-      <div class="fm">as_of: 2026-08-09 · stale_when: the reply gets an answer</div>
-      <div id="dblocks"></div>
-    </div>`;
-  const holder = root.querySelector("#dblocks");
-  AGED.forEach((b,i)=>{
-    holder.appendChild(el(`<p class="blk" data-age="${b.d}" id="b${i}">${b.t}
-      <span class="age-tag">written ${b.d} days before the others</span></p>`));
-  });
-  const s = root.querySelector("#dslider"), o = root.querySelector("#dout");
+function decay(root){
+  root.innerHTML=`<div class="controls"><label for="ds">reading date</label>
+    <input type="range" id="ds" min="0" max="500" value="0"><output id="do">day 0</output></div>
+    <div class="doc"><h3>weirder.md</h3><div class="fm">as_of: 2026-08-09 · stale_when: the reply gets an answer</div><div id="db"></div></div>`;
+  const h=root.querySelector("#db"),s=root.querySelector("#ds"),o=root.querySelector("#do");
+  AGED.forEach((b,i)=>{h.insertAdjacentHTML("beforeend",
+    `<p class="blk" data-age="${b.d}" id="b${i}">${b.t}<span class="age-tag"></span></p>`);});
   function paint(){
-    const today = +s.value; o.textContent = "day " + today;
+    const today=+s.value;o.textContent="day "+today;
     AGED.forEach((b,i)=>{
-      const p = holder.querySelector("#b"+i);
-      const age = today + b.d;
-      // 0 days = solid. 500+ days = almost fully eaten.
-      const life = Math.min(age/500, 1);
-      const r = (1 - life) * 55 + 3;      // dot radius percentage inside each 3px cell
-      p.style.setProperty("--r", r + "%");
-      p.style.setProperty("--r2", (r + 1) + "%");
-      const tag = p.querySelector(".age-tag");
-      tag.textContent = age === 0 ? "written today" : age + " days old";
-      tag.classList.toggle("dead", life > .72);
+      const p=h.querySelector("#b"+i),age=today+b.d,life=Math.min(age/500,1);
+      const r=(1-life)*55+3;p.style.setProperty("--r",r+"%");
+      const t=p.querySelector(".age-tag");
+      t.textContent=age===0?"written today":age+" days old";
+      t.classList.toggle("dead",life>.72);
     });
   }
-  s.addEventListener("input", paint); paint();
+  s.addEventListener("input",paint);paint();
 }
-
-function travelDemo(root){
-  root.innerHTML = `
-    <div class="controls">
-      <label for="tslider">Revision</label>
-      <input type="range" id="tslider" min="0" max="1" step="1" value="0">
-      <output id="tout" style="font-family:var(--mono);color:var(--vermilion)">2026-07-17</output>
-    </div>
-    <div class="doc"><h3>CLAUDE.md</h3>
-      <div class="fm" id="tfm">the same file, twenty-three days apart</div>
-      <div id="tbody"></div></div>`;
-  const s=root.querySelector("#tslider"), o=root.querySelector("#tout"), body=root.querySelector("#tbody");
+function travel(root){
+  root.innerHTML=`<div class="controls"><label for="ts">revision</label>
+    <input type="range" id="ts" min="0" max="1" step="1" value="0"><output id="to">2026-07-17</output></div>
+    <div class="doc"><h3>CLAUDE.md</h3><div class="fm">the same file, twenty-three days apart</div><div id="tb"></div></div>`;
+  const s=root.querySelector("#ts"),o=root.querySelector("#to"),b=root.querySelector("#tb");
   function paint(){
-    const v = +s.value ? V2 : V1;
-    o.textContent = +s.value ? "2026-08-09" : "2026-07-17";
-    body.innerHTML = v.map((l,i)=>{
-      const changed = V1[i] !== V2[i];
-      return `<p class="diffline ${changed?"add":"same"}">${l}</p>`;
-    }).join("");
+    const v=+s.value?V2:V1;o.textContent=+s.value?"2026-08-09":"2026-07-17";
+    b.innerHTML=v.map((l,i)=>`<p class="diffline ${V1[i]!==V2[i]?"add":"same"}">${l}</p>`).join("");
   }
-  s.addEventListener("input",paint); paint();
+  s.addEventListener("input",paint);paint();
 }
-
-function diffDemo(root){
-  const rows=[];
-  V1.forEach((l,i)=>{
-    if(V1[i]!==V2[i]){
-      rows.push(`<p class="diffline del">${V1[i]}</p>`);
-      rows.push(`<p class="diffline add">${V2[i]}</p>`);
-    }
-  });
-  const hidden = V1.filter((l,i)=>V1[i]===V2[i]).length;
-  root.innerHTML = `
-    <div class="doc"><h3>CLAUDE.md · what moved</h3>
-      <div class="fm">${hidden} unchanged lines hidden</div>
-      ${rows.join("")}
-    </div>`;
+function diff(root){
+  const rows=[];V1.forEach((l,i)=>{if(V1[i]!==V2[i]){
+    rows.push(`<p class="diffline del">${V1[i]}</p>`,`<p class="diffline add">${V2[i]}</p>`);}});
+  const hidden=V1.filter((l,i)=>V1[i]===V2[i]).length;
+  root.innerHTML=`<div class="doc"><h3>CLAUDE.md · what moved</h3>
+    <div class="fm">${hidden} unchanged lines hidden</div>${rows.join("")}</div>`;
 }
-
-function cardDemo(root){
-  let i=0, kept=0, spiked=0;
-  root.innerHTML = `
-    <div class="card" id="c"></div>
-    <div class="controls">
-      <button class="btn ghost" id="keep">Keep</button>
-      <button class="btn" id="spike">Spike it</button>
-      <span id="tally"></span>
-    </div>`;
-  const c=root.querySelector("#c"), tally=root.querySelector("#tally");
+function card(root){
+  let i=0,kept=0,sp=0;
+  root.innerHTML=`<div class="card" id="c"></div>
+    <div class="controls" style="margin-top:16px">
+      <button class="btn" id="k">keep</button>
+      <button class="btn go" id="s">spike it</button><span id="t"></span></div>`;
+  const c=root.querySelector("#c"),t=root.querySelector("#t");
   function paint(){
-    if(i>=CARDS.length){
-      c.innerHTML=`<p style="font-family:var(--mono);font-size:14px;color:var(--grey)">Queue empty. You kept ${kept}, you spiked ${spiked}.</p>`;
-      return;
-    }
-    c.className="card";
-    c.innerHTML=`<div class="meta">${CARDS[i].m}</div><p>${CARDS[i].t}</p>`;
+    if(i>=CARDS.length){c.className="card";
+      c.innerHTML=`<p style="font-family:var(--ui);font-size:12px">queue empty. kept ${kept}, spiked ${sp}.</p>`;return;}
+    c.className="card";c.innerHTML=`<div class="meta">${CARDS[i].m}</div><p>${CARDS[i].t}</p>`;
   }
-  function advance(sp){
-    if(i>=CARDS.length) return;
-    if(sp){spiked++; c.classList.add("spiked"); setTimeout(()=>{i++;paint();update();},420);}
-    else {kept++; i++; paint(); update();}
-    update();
-  }
-  function update(){ tally.textContent = `kept ${kept} · spiked ${spiked}`; }
-  root.querySelector("#keep").addEventListener("click",()=>advance(false));
-  root.querySelector("#spike").addEventListener("click",()=>advance(true));
-  paint(); update();
+  function up(){t.textContent=`kept ${kept} · spiked ${sp}`;}
+  root.querySelector("#k").addEventListener("click",()=>{if(i<CARDS.length){kept++;i++;paint();up();}});
+  root.querySelector("#s").addEventListener("click",()=>{
+    if(i>=CARDS.length)return;sp++;c.classList.add("spiked");
+    setTimeout(()=>{i++;paint();up();},400);up();});
+  paint();up();
+}
+function clash(root){
+  const m=(t,on)=>on?`<span class="clash">${t}</span>`:t;
+  root.innerHTML=`<div class="pair">
+    <div class="doc"><h3>relay.md</h3><div class="fm">as_of: 2026-07-17</div>
+      ${V1.map((l,i)=>`<p class="blk">${m(l,V1[i]!==V2[i])}</p>`).join("")}</div>
+    <div class="doc"><h3>favour.md</h3><div class="fm">as_of: 2026-08-09</div>
+      ${V2.map((l,i)=>`<p class="blk">${m(l,V1[i]!==V2[i])}</p>`).join("")}</div></div>`;
+}
+function game(root){
+  root.innerHTML=`<div class="doc" style="max-width:none"><h3>todo.md · frontmatter</h3>
+    <div class="fm">predicted: 9 · actual: 8 · predicted: 6 · actual: 2 · predicted: 8 · actual: 8</div>
+    <div class="score">
+      <div><span class="n">3</span><span class="l">items closed</span></div>
+      <div><span class="n">67%</span><span class="l">within 1 of guess</span></div>
+      <div><span class="n">−4</span><span class="l">worst miss</span></div>
+      <div><span class="n">2</span><span class="l">day streak</span></div></div>
+    <p class="explain" style="margin:16px 0 0">Every number is read from key-value pairs already sitting
+    at the top of a plain text file. A tool that predicts and then records is the only kind that can
+    tell you its own ranking was wrong.</p></div>`;
 }
 
-function clashDemo(root){
-  const mark = (t,on)=> on ? `<span class="clash">${t}</span>` : t;
-  root.innerHTML = `
-    <div class="pair">
-      <div class="doc"><h3>relay.md</h3><div class="fm">as_of: 2026-07-17</div>
-        ${V1.map((l,i)=>`<p class="blk">${mark(l, V1[i]!==V2[i])}</p>`).join("")}
-      </div>
-      <div class="doc"><h3>favour.md</h3><div class="fm">as_of: 2026-08-09</div>
-        ${V2.map((l,i)=>`<p class="blk">${mark(l, V1[i]!==V2[i])}</p>`).join("")}
-      </div>
-    </div>`;
-}
-
-function gameDemo(root){
-  root.innerHTML = `
-    <div class="doc" style="max-width:none">
-      <h3>todo.md · frontmatter</h3>
-      <div class="fm">predicted: 9 · actual: 8 · predicted: 6 · actual: 2 · predicted: 8 · actual: 8</div>
-      <div class="score">
-        <div><span class="n">3</span><span class="l">Items closed</span></div>
-        <div><span class="n">67%</span><span class="l">Prediction within 1</span></div>
-        <div><span class="n">−4</span><span class="l">Worst miss</span></div>
-        <div><span class="n">2</span><span class="l">Day streak</span></div>
-      </div>
-      <p class="explain" style="margin-top:18px">
-        Every number above is read from key-value pairs already sitting at the top of a plain text
-        file. Nothing else stores them. A tool that predicts and then records is the only kind that
-        can tell you its ranking was wrong.
-      </p>
-    </div>`;
-}
-
-/* ---------------- wiring ---------------- */
-const grid = document.getElementById("grid");
-const stage = document.getElementById("stage");
-
+const grid=document.getElementById("grid"),stage=document.getElementById("stage");
 DOCS.forEach((d,idx)=>{
-  const b = document.createElement("button");
-  b.className="folder"; b.setAttribute("role","tab");
-  b.setAttribute("aria-selected","false"); b.dataset.id=d.id;
-  b.innerHTML = `<span class="ico">${folderSVG(d.tint)}</span>
-    <span class="name">${d.name}<span class="n">${d.n}</span></span>`;
-  b.addEventListener("click",()=>open(idx));
-  grid.appendChild(b);
+  const b=document.createElement("button");
+  b.className="folder";b.setAttribute("role","tab");b.setAttribute("aria-selected","false");
+  b.style.setProperty("--c",d.c);
+  b.innerHTML=`${folderSVG(d.c)}<span><span class="name">${d.name}</span><span class="sub">${d.n}</span></span>`;
+  b.addEventListener("click",()=>open(idx));grid.appendChild(b);
 });
-
 function open(idx){
-  const d = DOCS[idx];
-  [...grid.children].forEach((c,i)=>c.setAttribute("aria-selected", String(i===idx)));
-  stage.hidden = false;
-  stage.innerHTML = `
-    <div class="stage-head"><h2>${d.title}</h2><span class="claim">${d.claim}</span></div>
-    <div class="stage-body"><p class="explain">${d.explain}</p><div id="mount"></div></div>`;
-  d.build(stage.querySelector("#mount"));
-  stage.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const d=DOCS[idx];
+  [...grid.children].forEach((c,i)=>c.setAttribute("aria-selected",String(i===idx)));
+  stage.hidden=false;stage.style.setProperty("--c",d.c);
+  document.getElementById("stageLabel").textContent=d.name.toLowerCase();
+  const pad=document.getElementById("stagePad");
+  pad.innerHTML=`<span class="claimbar">${d.claim}</span><h2>${d.name}</h2>
+    <p class="explain">${d.explain}</p><div id="mount"></div>`;
+  d.build(pad.querySelector("#mount"));
 }
-
 open(0);
 </script>
 </body>
