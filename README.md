@@ -1,6 +1,6 @@
 # Weirder
 
-Six unusual interactions with plain `.md` files, in one HTML file with no build step.
+Unusual interactions with plain `.md` files, in one HTML file with no build step.
 
 Built as a reply to [@kepano](https://x.com/kepano): *"my advice to people making .md apps:
 make it weirder! .md is the Schelling point."*
@@ -11,5 +11,9 @@ make it weirder! .md is the Schelling point."*
 - **One card** — one block per screen, keep it or spike it.
 - **Contradiction** — two files that disagree, claims matched.
 - **Game state** — frontmatter read back as a calibration score.
+- **Out of register** — an untested claim is a misprint. It will not sit still.
+- **The other tracks** — a markdown file is a mix. Prose is one track. Frontmatter, hrefs, comments, footnotes, alt text, hidden characters are the rest.
 
 Everything runs in the page. No server, no upload, no storage.
+
+Obsidian: `obsidian/decay.css` plus `stamp-decay.py` for age, `hearsay.css` plus `stamp-hearsay.py` for notes that have never been checked, `expire.py` to make `stale_when` a command.

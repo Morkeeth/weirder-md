@@ -1,0 +1,65 @@
+/* hearsay.css — untested notes sit slightly out of register, inside Obsidian.
+ *
+ * Install: copy this file to  <vault>/.obsidian/snippets/hearsay.css
+ *          then Settings > Appearance > CSS snippets > enable "hearsay".
+ *
+ * It does nothing on its own. A note opts in through its own frontmatter:
+ *
+ *     ---
+ *     cssclasses: hearsay
+ *     ---
+ *
+ * stamp-hearsay.py writes that line for you, for live notes that have never
+ * named a check. Decay was age. This is the actual signal: nothing has looked.
+ *
+ * The page demo is the extreme version (text that will not sit still). This
+ * snippet is the live-vault version. It has to stay readable. Oscar already
+ * hit a stamper that made fresh notes look broken. Headings stay clean.
+ * Body text is a 1px misregister, and a line at the top says why.
+ */
+
+.hearsay .markdown-preview-section::before,
+.hearsay .cm-content::before {
+  content: "nothing has ever checked this note";
+  display: block;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .45;
+  margin-bottom: 1.4em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: .6em;
+}
+
+.hearsay .markdown-preview-section p,
+.hearsay .markdown-preview-section li,
+.hearsay .cm-line {
+  text-shadow: 0.8px 0 0 currentColor;
+}
+
+.hearsay .markdown-preview-section h1,
+.hearsay .markdown-preview-section h2,
+.hearsay .cm-header {
+  text-shadow: none;
+}
+
+/* A note whose check ran, and failed. The sentence is still here. It is dead. */
+.falsified .markdown-preview-section::before,
+.falsified .cm-content::before {
+  content: "a check ran. this note is now stale.";
+  display: block;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .45;
+  margin-bottom: 1.4em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: .6em;
+}
+
+.falsified .markdown-preview-section p,
+.falsified .markdown-preview-section li,
+.falsified .cm-line {
+  text-decoration: line-through;
+  opacity: .55;
+}
