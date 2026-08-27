@@ -13,6 +13,8 @@ make it weirder! .md is the Schelling point."*
 - **Game state** — frontmatter read back as a calibration score.
 - **Out of register** — an untested claim is a misprint. It will not sit still.
 - **The other tracks** — a markdown file is a mix. Prose is one track. Frontmatter, hrefs, comments, footnotes, alt text, hidden characters are the rest.
+- **Hands** — four sentences, three authors. Frontmatter source is a file-level lie.
+- **The night** — scrub what moved while you slept. The night that reports success and lists nothing is the one that should have woken you.
 
 Everything runs in the page. No server, no upload, no storage.
 

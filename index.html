@@ -144,6 +144,21 @@ dl.selfdoc .claim.fail .txt{text-decoration:line-through}
   background:var(--wash);padding:.55rem .7rem;border:1px solid var(--rule)}
 .trk.flash .tn{color:var(--ink)}
 
+/* who wrote this line: one voice until you ask */
+.hand{margin:0 0 .85rem}
+.hand p{margin:0;font-size:1.08rem;line-height:1.55;color:var(--ink)}
+.hand .who{display:none;margin-top:.2rem}
+.hands-on .hand .who{display:block}
+.hands-on .hand.machine p{font-family:var(--mono);font-size:.95rem;letter-spacing:.01em}
+.hands-on .hand.human p{font-weight:600}
+
+/* one night of the vault */
+.nightlist{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.nightlist li{display:flex;justify-content:space-between;gap:1rem;
+  padding:.45rem 0;border-bottom:1px solid var(--rule);font-size:.95rem}
+.nightlist .gone{color:var(--ink-3)}
+.nightlist .nm{font-family:var(--mono);font-size:.78rem;color:var(--ink-3)}
+
 /* a picture living in the invisible channel */
 .devimg{margin-top:1.1rem;display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap}
 .devimg figure{margin:0;background:#fff;border:1px solid var(--rule);padding:.7rem;line-height:0}
@@ -452,7 +467,7 @@ footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
   pretending to be one.
 </p>
 
-<h2>Three things that follow. Two of them now run.</h2>
+<h2>Three things that follow. All three now run.</h2>
 
 <h3>Make the claim executable</h3>
 
@@ -524,21 +539,34 @@ footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
   An agent that ran a command and pasted the output wrote something different from an agent that
   simply continued the sentence. Both land in the file looking identical. The transcripts know
   which was which. The register demo above is the rendering: asserted text is a misprint, checked
-  text sits still. Nothing in the file itself yet marks the difference.
+  text sits still. <strong>The file still does not mark the hand.</strong>
 </p>
+
+<p>
+  Source in frontmatter is a file-level lie. Four hundred and eighty files say
+  <code>source: claude-code</code>. Not one of them says which line. Below is one note,
+  four sentences, three hands. You are reading them as one voice.
+</p>
+<div class="demo" id="d-hands"></div>
+
+<p>
+  And the night. Sixty-seven commits of the whole vault, and nobody has ever read one.
+  A file is a time series. So is a vault. Scrub a night: the files that moved are the
+  ones an agent touched while you slept. The night that reports success and lists
+  nothing is the one that should have woken you.
+</p>
+<div class="demo" id="d-night"></div>
 
 <hr>
 
-<h2>What I would build next</h2>
+<h2>What is left</h2>
 
 <p>
-  Not another reader. <strong>A verification record.</strong> Not how sure the author feels, but
-  what checked this claim, when, and what it returned. The two new components on this page are
-  the record made perceptual: a claim that will not sit still until something has checked it,
-  and a file that will not pretend to be only the track you were listening to. Three questions
-  still have no product around them, and all three are answerable from files that already exist:
-  which agent wrote this line, what changed in the vault while you slept, and has anything ever
-  tested this or has it only been repeated.
+  Not another reader. <strong>A verification record that writes back into the file.</strong>
+  These demos are the record made perceptual. They do not stamp the note. The next step
+  that is actually a product is a line a later agent can read: who wrote this sentence,
+  what checked it, when, and what it returned. <code>expire.py</code> already writes one
+  of those. The other two are still only on this page.
 </p>
 
 <footer>
@@ -907,6 +935,76 @@ function mixscan(r){
   });
 }
 
+/* who wrote this line. frontmatter source is a file-level lie. */
+function hands(r){
+  const LINES=[
+    {t:"Custody is retired. No new funds enter the escrow.",
+     who:"oscar", kind:"human", when:"9 August, typed"},
+    {t:"Payouts settle as a plain transfer from the relayer wallet.",
+     who:"claude-code", kind:"machine", when:"9 August, continued the sentence"},
+    {t:"The escrow contract holds user funds on-chain.",
+     who:"claude-code", kind:"machine", when:"17 July, never checked after"},
+    {t:"Do not open self-funding until the owner key moves off the hot wallet.",
+     who:"oscar", kind:"human", when:"17 July, typed, still true"}
+  ];
+  let on=false;
+  r.innerHTML=`<p class="ctl" id="hcap"></p>`
+    +`<div id="hb"></div>`
+    +`<div class="ctl"><button type="button" id="ht"></button></div>`;
+  const cap=r.querySelector("#hcap"), b=r.querySelector("#hb"), btn=r.querySelector("#ht");
+  const paint=()=>{
+    r.classList.toggle("hands-on", on);
+    cap.innerHTML=on
+      ? `<b>three hands</b> in four sentences. the machine lines changed typeface. they were always there.`
+      : `four sentences. one voice. the frontmatter would say this file was written by a machine.`;
+    btn.textContent=on?"hide the hands":"show the hands";
+    b.innerHTML=LINES.map(l=>`<div class="hand ${l.kind}">`
+      +`<p>${l.t}</p>`
+      +`<span class="tag who">${l.who} · ${l.when}</span></div>`).join("");
+  };
+  btn.addEventListener("click",()=>{on=!on;paint();});
+  paint();
+}
+
+/* the night: what moved while you slept. night 11 is the backup that lied. */
+function night(r){
+  const DATES=["28 Jul","29 Jul","30 Jul","31 Jul","1 Aug","2 Aug",
+               "3 Aug","4 Aug","5 Aug","6 Aug","7 Aug","8 Aug"];
+  const MOVED=[
+    ["relay.md","todo.md","keys.md","plan.md","readme.md"],
+    ["relay.md","todo.md","favour.md","notes.md","keys.md","plan.md","readme.md"],
+    ["todo.md","favour.md","notes.md","keys.md","plan.md","readme.md","deploy.md"],
+    ["favour.md","notes.md","keys.md","plan.md","readme.md","deploy.md","status.md","todo.md","relay.md"],
+    ["favour.md","notes.md","deploy.md","status.md","todo.md","relay.md","keys.md","plan.md","readme.md"],
+    ["favour.md","deploy.md","status.md","todo.md","payout.md","keys.md","plan.md","readme.md","notes.md","relay.md"],
+    ["payout.md","status.md","todo.md","keys.md","plan.md","readme.md","notes.md","relay.md","favour.md","deploy.md","audit.md","inbox.md","scratch.md"],
+    ["todo.md","scratch.md"],
+    ["todo.md","favour.md","notes.md","keys.md","plan.md","readme.md","deploy.md"],
+    ["payout.md","status.md","todo.md","keys.md","plan.md","readme.md","notes.md","relay.md","favour.md","deploy.md","audit.md","inbox.md","scratch.md"],
+    ["payout.md","status.md","todo.md","keys.md","plan.md","readme.md","notes.md","relay.md","favour.md","deploy.md","audit.md","inbox.md","scratch.md","cold-1.md","cold-2.md","cold-3.md","mirror.md"],
+    []
+  ];
+  r.innerHTML=`<div class="ctl"><label for="ns">night</label>`
+    +`<input type="range" id="ns" min="0" max="${DATES.length-1}" value="0">`
+    +`<output id="no"></output></div>`
+    +`<p class="ctl" id="ncap"></p>`
+    +`<ul class="nightlist" id="nl"></ul>`;
+  const s=r.querySelector("#ns"), o=r.querySelector("#no"),
+        cap=r.querySelector("#ncap"), ul=r.querySelector("#nl");
+  const paint=()=>{
+    const i=+s.value, files=MOVED[i];
+    o.textContent=DATES[i];
+    cap.innerHTML=files.length
+      ? `<b>${files.length} files moved</b> while you slept. the rest of the vault did not.`
+      : `<b>the backup reported success.</b> nothing landed. this is the night you needed.`;
+    ul.innerHTML=files.length
+      ? files.map(n=>`<li><span>${n}</span><span class="nm">wrote</span></li>`).join("")
+      : `<li class="gone"><span>vault-mirror</span><span class="nm">reported 0 · exit 0</span></li>`;
+  };
+  s.addEventListener("input",paint);
+  paint();
+}
+
 /* a picture living in the invisible channel: an SVG rides in tag chars, decoded and
    drawn from a data: URI (which the page's CSP allows) with zero network. */
 function hiddenimg(r){
@@ -961,12 +1059,20 @@ const FM_SRC=/^source:\s*["']?([^"'\n]+)/m,
       FM_AS=/^as_of:/m, FM_ST=/^stale_when:/m,
       FM_STAT=/^status:\s*["']?([^"'\n]+)/m;
 
+function claimsOf(text){
+  const body=text.replace(/^---[\s\S]*?---/,"");
+  return body.split(/(?<=[.!?])\s+|\n+/).map(s=>s.toLowerCase()
+    .replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim())
+    .filter(s=>s.split(" ").length>=5);
+}
+
 function analyse(files){
   const n=files.length; let src={},noSrc=0,asOf=0,stale=0,status=0,human=0;
   const statuses={};
   const age={ "0-7 days":0,"8-30 days":0,"31-90 days":0,"90+ days":0 };
+  const claimFiles={};
   const now=Date.now();
-  files.forEach(f=>{
+  files.forEach((f,i)=>{
     const head=f.text.slice(0,900);
     const m=head.match(FM_SRC);
     if(m){const k=m[1].trim();src[k]=(src[k]||0)+1;
@@ -978,6 +1084,10 @@ function analyse(files){
     if(sm){status++;const k=sm[1].trim();statuses[k]=(statuses[k]||0)+1;}
     const d=(now-f.mtime)/86400000;
     age[d<=7?"0-7 days":d<=30?"8-30 days":d<=90?"31-90 days":"90+ days"]++;
+    claimsOf(f.text).forEach(c=>{
+      if(!claimFiles[c])claimFiles[c]=new Set();
+      claimFiles[c].add(i);
+    });
   });
   const top=Object.entries(src).sort((a,b)=>b[1]-a[1]);
   const machine=top.filter(([k])=>!/oscar|human|me\b/i.test(k)).reduce((s,[,v])=>s+v,0);
@@ -986,8 +1096,15 @@ function analyse(files){
   const statusUnique=Object.keys(statuses).length;
   const statusModePct=status&&statusTop?Math.round(statusTop[1]/status*100):0;
   const statusWord=statusTop?statusTop[0]:"";
+  const shared=Object.entries(claimFiles).filter(([,set])=>set.size>=2)
+    .sort((a,b)=>b[1].size-a[1].size);
+  const sharedN=shared.length;
+  const sharedTop=shared[0];
+  const sharedTopN=sharedTop?sharedTop[1].size:0;
+  const sharedTopS=sharedTop?sharedTop[0]:"";
   return {n,top,noSrc,asOf,stale,status,human,machine,cold,age,
-          statusUnique,statusModePct,statusWord};
+          statusUnique,statusModePct,statusWord,
+          sharedN,sharedTopN,sharedTopS};
 }
 
 function renderYours(r,isSample){
@@ -1003,6 +1120,11 @@ function renderYours(r,isSample){
     rows.push([r.statusModePct+"%", `of declared statuses are the word <code>${escH(r.statusWord)}</code>.
       ${r.statusUnique} distinct value${r.statusUnique===1?"":"s"} across ${r.status} files.
       <b>Low variance is the rot signal.</b>`]);
+  }
+  if(r.sharedTopN){
+    rows.push([String(r.sharedTopN), `notes carry the same sentence.
+      ${r.sharedN} claim${r.sharedN===1?"":"s"} live in more than one file.
+      The repeated one: <b>${escH(r.sharedTopS)}</b>. Rot travels along a shared claim.`]);
   }
   document.getElementById("yoursNums").innerHTML=rows.map(([d,t])=>
     `<div><dt>${d}</dt><dd>${t}</dd></div>`).join("");
@@ -1042,7 +1164,9 @@ function sampleVault(){
     if(Math.random()<.07)fm.push("as_of: 2026-08-0"+(1+i%9));
     if(Math.random()<.06)fm.push("stale_when: the next audit lands");
     if(Math.random()<.70)fm.push("status: "+(Math.random()<.9?"live":(Math.random()<.5?"draft":"point-in-time")));
-    fm.push("---","","# Generated sample note "+i,"","This file is generated for the demo. It is not anyone's note.");
+    fm.push("---","","# Generated sample note "+i,"","This generated sample note "+i+" is not anyone's real note.");
+    if(i%6===0) fm.push("The escrow contract holds user funds on-chain.");
+    if(i%20===0) fm.push("Custody is retired. No new funds enter the escrow.");
     const days=[3,14,45,150][Math.floor(Math.random()*4)]*(0.5+Math.random());
     out.push({text:fm.join("\n"), mtime: now-days*86400000});
   }
@@ -1119,6 +1243,8 @@ selfdoc(document.getElementById("d-selfdoc"));
 register(document.getElementById("d-register"));
 mix(document.getElementById("d-mix"));
 mixscan(document.getElementById("d-mixscan"));
+hands(document.getElementById("d-hands"));
+night(document.getElementById("d-night"));
 </script>
 </body>
 </html>
