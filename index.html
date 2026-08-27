@@ -121,7 +121,7 @@ dl.selfdoc .claim.fail .txt{text-decoration:line-through}
 }
 .reg.out{
   color:transparent;
-  text-shadow:1.7px 0 0 var(--ink),-1.5px 0 0 var(--ink-3);
+  text-shadow:2.8px 0 0 var(--ink),-2.5px 0 0 var(--ink-3);
 }
 .reg.in{color:var(--ink);text-shadow:none;cursor:default}
 .reg.dead{color:var(--ink-3);text-shadow:none;text-decoration:line-through;cursor:default}
@@ -132,9 +132,10 @@ dl.selfdoc .claim.fail .txt{text-decoration:line-through}
 
 /* the mix: every channel of a markdown file, muteable, like a tape */
 .mix{margin:.2rem 0 0;border-top:1px solid var(--rule)}
-.trk{border-bottom:1px solid var(--rule);padding:.75rem 0}
+.trk{border-bottom:1px solid var(--rule);padding:.75rem 0;cursor:pointer}
 .trk .tn{font-family:var(--mono);font-size:.66rem;color:var(--ink-3);
   display:flex;justify-content:space-between;gap:1rem;letter-spacing:.02em}
+.trk:hover .tn{color:var(--ink)}
 .trk .tb{margin:.45rem 0 0;color:var(--ink);font-size:.95rem;line-height:1.55;
   white-space:pre-wrap;word-break:break-word}
 .trk.off .tb{display:none}
@@ -785,7 +786,7 @@ function splitChannels(src){
   s=s.replace(/<!--([\s\S]*?)-->/g,(_,c)=>{out.comments.push(c.trim());return "";});
   s=s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g,(_,alt,url,title)=>{
     out.alts.push((alt||"(empty alt)")+(title?" · "+title:"")+" → "+url);
-    return alt||"[image]";
+    return "["+(alt||"image")+"]";
   });
   s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,text,url)=>{
     out.hrefs.push(text+" → "+url);return text;
@@ -823,23 +824,19 @@ function paintMix(root, src, live){
   root._on=on;
   const nOn=rows.filter(row=>row.body && on[row.id]).length;
   const nHave=rows.filter(row=>row.body).length;
-  const buttons=rows.filter(row=>row.body).map(row=>{
-    const pressed=!!on[row.id];
-    return `<button type="button" data-ch="${row.id}" aria-pressed="${pressed}">`
-      +`${row.label}${pressed?"":" (muted)"}</button>`;
-  }).join("");
   const tracks=rows.filter(row=>row.body).map(row=>{
     const off=!on[row.id];
     const n=row.body.split("\n").filter(Boolean).length;
-    return `<div class="trk ${off?"off":""} ${row.prose?"is-prose":""}" data-ch="${row.id}">`
-      +`<div class="tn"><span>${row.label}</span><span>${off?"muted · "+n:n+" open"}</span></div>`
+    const count=n+(n===1?" line":" lines");
+    return `<div class="trk ${off?"off":""} ${row.prose?"is-prose":""}" data-ch="${row.id}" role="button" aria-pressed="${!off}">`
+      +`<div class="tn"><span>${row.label}</span><span>${off?"muted · "+count:count}</span></div>`
       +`<div class="tb">${escH(row.body)}</div></div>`;
   }).join("");
   const cap=live
-    ? `${nHave} channels in this file. ${nOn} open.`
-    : `${nHave} channels. prose is one of them. ${nOn} open.`;
+    ? `${nHave} channels in this file. ${nOn} open. click a track to unmute it.`
+    : `${nHave} channels. prose is one of them. ${nOn} open. click a track.`;
   root.innerHTML=`<p class="ctl">${cap}</p>`
-    +`<div class="ctl mixbtns">${buttons}`
+    +`<div class="ctl">`
     +`<button type="button" class="mixall">open every channel</button>`
     +`<button type="button" class="mixvocal">vocal only</button></div>`
     +(live?`<textarea class="gscan mixin" spellcheck="false"></textarea>`:"")
@@ -849,18 +846,19 @@ function paintMix(root, src, live){
     ta.value=src;
     ta.addEventListener("input",()=>paintMix(root, ta.value, true));
   }
-  root.querySelectorAll(".mixbtns [data-ch]").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      const id=btn.dataset.ch;
-      on[id]=!on[id];
+  root.querySelectorAll(".trk").forEach(el=>{
+    el.addEventListener("click",()=>{
+      on[el.dataset.ch]=!on[el.dataset.ch];
       paintMix(root, src, live);
     });
   });
-  root.querySelector(".mixall").addEventListener("click",()=>{
+  root.querySelector(".mixall").addEventListener("click",ev=>{
+    ev.stopPropagation();
     rows.forEach(row=>{if(row.body)on[row.id]=true;});
     paintMix(root, src, live);
   });
-  root.querySelector(".mixvocal").addEventListener("click",()=>{
+  root.querySelector(".mixvocal").addEventListener("click",ev=>{
+    ev.stopPropagation();
     rows.forEach(row=>on[row.id]=row.id==="prose");
     paintMix(root, src, live);
   });
