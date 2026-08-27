@@ -159,6 +159,20 @@ dl.selfdoc .claim.fail .txt{text-decoration:line-through}
 .nightlist .gone{color:var(--ink-3)}
 .nightlist .nm{font-family:var(--mono);font-size:.78rem;color:var(--ink-3)}
 
+/* the record lives in the comment track. forget drops what was never checked. */
+.recp{margin:0 0 .85rem}
+.recp p{margin:0;font-size:1.08rem;line-height:1.55;color:var(--ink)}
+.recp .receipt{display:none;margin-top:.25rem}
+.rec-on .recp .receipt{display:block}
+.recp.gone{display:none}
+.chorus{
+  margin:1rem 0 0;font-size:1.12rem;line-height:1.5;color:transparent;
+  text-shadow:calc(var(--n,1)* .55px) 0 0 var(--ink), calc(var(--n,1)* -.5px) 0 0 var(--ink-3);
+}
+@media(prefers-reduced-motion:reduce){
+  .chorus{color:var(--ink);text-shadow:none;border-bottom:1px dashed var(--ink-3)}
+}
+
 /* a picture living in the invisible channel */
 .devimg{margin-top:1.1rem;display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap}
 .devimg figure{margin:0;background:#fff;border:1px solid var(--rule);padding:.7rem;line-height:0}
@@ -557,16 +571,32 @@ footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
 </p>
 <div class="demo" id="d-night"></div>
 
+<p>
+  The mix already named the channel this belongs in. An HTML comment is what a rendered
+  note hides and a machine still reads. The ghost demo used that to smuggle an instruction.
+  <strong>The same channel holds a receipt.</strong> Who wrote the sentence, whether anything
+  checked it, when. A human reading the note sees prose. A later agent reads the record.
+  That is the verification file, and it is still a markdown file.
+</p>
+<div class="demo" id="d-record"></div>
+
+<p>
+  Repetition is not evidence. It is the opposite. A sentence that lives in one note can
+  still be a thought. A sentence that lives in forty notes, unchecked, is a rumour with
+  a typesetting budget. Move the count. Watch the claim come apart.
+</p>
+<div class="demo" id="d-chorus"></div>
+
 <hr>
 
 <h2>What is left</h2>
 
 <p>
-  Not another reader. <strong>A verification record that writes back into the file.</strong>
-  These demos are the record made perceptual. They do not stamp the note. The next step
-  that is actually a product is a line a later agent can read: who wrote this sentence,
-  what checked it, when, and what it returned. <code>expire.py</code> already writes one
-  of those. The other two are still only on this page.
+  The format is in the file now: <code>notes/payout.md</code>, and
+  <code>stamp-record.py</code> will write a blank receipt onto any sentence that has none.
+  What is left is the habit. An agent that writes a sentence and does not write the
+  comment is how the vault filled up with confident prose in the first place.
+  <code>expire.py</code> still stamps the note, not the line. That is the remaining join.
 </p>
 
 <footer>
@@ -1005,6 +1035,68 @@ function night(r){
   paint();
 }
 
+/* the record: HTML comments as receipts. forget drops what was never checked. */
+function record(r){
+  const LINES=[
+    {t:"Custody is retired. No new funds enter the escrow.",
+     rec:"hand=oscar · when=9 Aug · checked=holds · via=favour.md", keep:true},
+    {t:"Payouts settle as a plain transfer from the relayer wallet.",
+     rec:"hand=claude-code · when=9 Aug · checked=never", keep:false},
+    {t:"The escrow contract holds user funds on-chain.",
+     rec:"hand=claude-code · when=17 Jul · checked=never", keep:false},
+    {t:"Do not open self-funding until the owner key moves off the hot wallet.",
+     rec:"hand=oscar · when=17 Jul · checked=holds · via=typed", keep:true}
+  ];
+  let mode="prose"; /* prose | rec | forget */
+  r.innerHTML=`<p class="ctl" id="rcap"></p>`
+    +`<div id="rbod"></div>`
+    +`<div class="ctl">`
+    +`<button type="button" id="rrec">read the record</button>`
+    +`<button type="button" id="rfg">forget what was never checked</button>`
+    +`<button type="button" id="rrst">reset</button></div>`;
+  const cap=r.querySelector("#rcap"), b=r.querySelector("#rbod");
+  const paint=()=>{
+    r.classList.toggle("rec-on", mode==="rec");
+    const vis=LINES.filter(l=>mode!=="forget"||l.keep);
+    cap.innerHTML=mode==="forget"
+      ? `<b>${vis.length} sentences left.</b> there were ${LINES.length}. the rest had no check, so they left.`
+      : mode==="rec"
+        ? `the receipts were in the comment track. a rendered note never showed them.`
+        : `four sentences. the record is in the file. you are not seeing it.`;
+    b.innerHTML=vis.map(l=>`<div class="recp">`
+      +`<p>${l.t}</p>`
+      +`<span class="tag receipt">${l.rec}</span></div>`).join("");
+  };
+  r.querySelector("#rrec").addEventListener("click",()=>{mode="rec";paint();});
+  r.querySelector("#rfg").addEventListener("click",()=>{mode="forget";paint();});
+  r.querySelector("#rrst").addEventListener("click",()=>{mode="prose";paint();});
+  paint();
+}
+
+/* chorus: repetition eats the claim. not confirms it. */
+function chorus(r){
+  const SENT="The escrow contract holds user funds on-chain.";
+  r.innerHTML=`<div class="ctl"><label for="cs">notes repeating this</label>`
+    +`<input type="range" id="cs" min="1" max="40" value="1">`
+    +`<output id="co">1</output></div>`
+    +`<p class="chorus" id="chp">${SENT}</p>`
+    +`<p class="ctl" id="ccap"></p>`;
+  const s=r.querySelector("#cs"), o=r.querySelector("#co"),
+        p=r.querySelector("#chp"), cap=r.querySelector("#ccap");
+  const paint=()=>{
+    const n=+s.value;
+    o.textContent=n;
+    p.style.setProperty("--n", n);
+    cap.innerHTML=n===1
+      ? `one note. still a sentence.`
+      : n<10
+        ? `<b>${n} copies.</b> it is starting to come apart.`
+        : `<b>${n} copies.</b> this is not evidence. it is a rumour with a typesetting budget.`;
+  };
+  s.addEventListener("input",paint);
+  paint();
+}
+
 /* a picture living in the invisible channel: an SVG rides in tag chars, decoded and
    drawn from a data: URI (which the page's CSP allows) with zero network. */
 function hiddenimg(r){
@@ -1071,6 +1163,7 @@ function analyse(files){
   const statuses={};
   const age={ "0-7 days":0,"8-30 days":0,"31-90 days":0,"90+ days":0 };
   const claimFiles={};
+  let holdN=0, retN=0;
   const now=Date.now();
   files.forEach((f,i)=>{
     const head=f.text.slice(0,900);
@@ -1088,6 +1181,9 @@ function analyse(files){
       if(!claimFiles[c])claimFiles[c]=new Set();
       claimFiles[c].add(i);
     });
+    const low=f.text.toLowerCase();
+    if(/escrow contract holds/.test(low)) holdN++;
+    if(/custody is retired/.test(low)) retN++;
   });
   const top=Object.entries(src).sort((a,b)=>b[1]-a[1]);
   const machine=top.filter(([k])=>!/oscar|human|me\b/i.test(k)).reduce((s,[,v])=>s+v,0);
@@ -1104,7 +1200,7 @@ function analyse(files){
   const sharedTopS=sharedTop?sharedTop[0]:"";
   return {n,top,noSrc,asOf,stale,status,human,machine,cold,age,
           statusUnique,statusModePct,statusWord,
-          sharedN,sharedTopN,sharedTopS};
+          sharedN,sharedTopN,sharedTopS,holdN,retN};
 }
 
 function renderYours(r,isSample){
@@ -1125,6 +1221,10 @@ function renderYours(r,isSample){
     rows.push([String(r.sharedTopN), `notes carry the same sentence.
       ${r.sharedN} claim${r.sharedN===1?"":"s"} live in more than one file.
       The repeated one: <b>${escH(r.sharedTopS)}</b>. Rot travels along a shared claim.`]);
+  }
+  if(r.holdN && r.retN){
+    rows.push([String(r.holdN), `notes still say the escrow holds.
+      ${r.retN} say custody is retired. <b>The vault disagrees with itself.</b>`]);
   }
   document.getElementById("yoursNums").innerHTML=rows.map(([d,t])=>
     `<div><dt>${d}</dt><dd>${t}</dd></div>`).join("");
@@ -1245,6 +1345,8 @@ mix(document.getElementById("d-mix"));
 mixscan(document.getElementById("d-mixscan"));
 hands(document.getElementById("d-hands"));
 night(document.getElementById("d-night"));
+record(document.getElementById("d-record"));
+chorus(document.getElementById("d-chorus"));
 </script>
 </body>
 </html>
