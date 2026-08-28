@@ -17,6 +17,7 @@ make it weirder! .md is the Schelling point."*
 - **The night** — scrub what moved while you slept. The night that reports success and lists nothing is the one that should have woken you.
 - **The record** — the verification receipt lives in an HTML comment, the same channel the ghost used as an attack. Forget what was never checked, and the note shrinks.
 - **Chorus** — a sentence repeated forty times is not evidence. It comes apart.
+- **Twenty more** — a catalogue of surfaces that are not decay, not a mix, not a misprint. Lens, palimpsest, and negative space run.
 
 Everything runs in the page. No server, no upload, no storage.
 

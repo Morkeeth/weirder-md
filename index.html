@@ -173,6 +173,27 @@ dl.selfdoc .claim.fail .txt{text-decoration:line-through}
   .chorus{color:var(--ink);text-shadow:none;border-bottom:1px dashed var(--ink-3)}
 }
 
+/* lens: one note seen through another */
+.lens p{margin:0 0 .55rem;color:var(--ink)}
+.lens .dead{color:var(--ink-3)}
+.lens .live{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+
+/* palimpsest: the last draft shows through the gaps */
+.palim{position:relative;min-height:8.5rem}
+.palim .under,.palim .over{
+  font-family:var(--mono);font-size:.8rem;line-height:1.65;
+  padding:.6rem .7rem;margin:0;white-space:pre-wrap;word-break:break-word;
+  box-sizing:border-box;width:100%;
+}
+.palim .under{position:absolute;inset:0;color:var(--ink-3);pointer-events:none}
+.palim .over{position:relative;background:transparent;color:var(--ink);
+  border:1px solid var(--rule);min-height:8.5rem;resize:vertical}
+.palim .over:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+
+/* negative space: the letters are the paper, the punctuation is the ink */
+.neg{font-size:1.08rem;line-height:1.7;margin:0;color:var(--ink)}
+.neg .gl{color:transparent}
+
 /* a picture living in the invisible channel */
 .devimg{margin-top:1.1rem;display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap}
 .devimg figure{margin:0;background:#fff;border:1px solid var(--rule);padding:.7rem;line-height:0}
@@ -586,6 +607,142 @@ footer{margin-top:5rem;padding-top:1.75rem;border-top:1px solid var(--rule);
   a typesetting budget. Move the count. Watch the claim come apart.
 </p>
 <div class="demo" id="d-chorus"></div>
+
+<hr>
+
+<h2>Twenty more. We did not empty the space.</h2>
+
+<p>
+  Decay, a mix, a misprint, a comment that is a receipt: those are four moves.
+  A markdown file has more surfaces than that. Twenty that are not a riff on the
+  four. Three of them run, below. The rest are named so they cannot hide as
+  "what I would build next."
+</p>
+
+<dl class="cat">
+  <div>
+    <dt>Lens</dt>
+    <dd>Read this note <b>through</b> that note. Words the lens still holds stay inked.
+      Words it dropped go grey. The other file is the reader. Runs below.</dd>
+  </div>
+  <div>
+    <dt>Palimpsest</dt>
+    <dd>The last draft is still in the paper. Type over it. Delete, and the old
+      glyphs show through the gaps. Time travel without a slider. Runs below.</dd>
+  </div>
+  <div>
+    <dt>Negative space</dt>
+    <dd>Letters are the colour of the paper. Punctuation is the ink. The skeleton
+      of the note is what you see until you pour the rest in. Runs below.</dd>
+  </div>
+  <div>
+    <dt>Typewriter</dt>
+    <dd>Append only. Backspace is refused. The file is a tape, which is what a
+      git history already is, and no editor will admit.</dd>
+  </div>
+  <div>
+    <dt>Postcard</dt>
+    <dd>The file has a reverse. Front is the prose. Flip it: frontmatter, hrefs,
+      comments, the hidden line. The mix as an object with two faces.</dd>
+  </div>
+  <div>
+    <dt>Carbon copy</dt>
+    <dd>Typing in this note ghosts into that one, a second later, in a weaker hand.
+      Two files, one keystroke, a paper trail.</dd>
+  </div>
+  <div>
+    <dt>Gravity</dt>
+    <dd>Wikilinks as mass. A vault laid out as a night sky. Cold files recede.
+      A shared claim is a binary star.</dd>
+  </div>
+  <div>
+    <dt>Hole</dt>
+    <dd>A dead wikilink is not a red word. It is a hole in the page. You can see
+      the paper through the sentence.</dd>
+  </div>
+  <div>
+    <dt>Quorum</dt>
+    <dd>A line stays out of register until N other files still say it. Consensus
+      as focus. One witness is hearsay.</dd>
+  </div>
+  <div>
+    <dt>Orphan</dt>
+    <dd>A note with no backlinks recedes in the list, the way a cold file recedes.
+      Unmentioned is a kind of death.</dd>
+  </div>
+  <div>
+    <dt>Briefing</dt>
+    <dd>The vault speaks in the first person, every morning, from the counts:
+      I am 78% machine. I have not been checked. I disagreed with myself in the night.</dd>
+  </div>
+  <div>
+    <dt>Stereo</dt>
+    <dd>One file, two columns. Left is what a human typed. Right is what a machine
+      continued. Same document. Two voices, finally apart.</dd>
+  </div>
+  <div>
+    <dt>410 Gone</dt>
+    <dd>A stale note does not render for an agent. It returns an error. The model
+      that loads it every morning is loading a 410 and calling it context.</dd>
+  </div>
+  <div>
+    <dt>Twin run</dt>
+    <dd>The same prompt, two agents, the page is the diff. The file is the
+      experiment, not the conclusion.</dd>
+  </div>
+  <div>
+    <dt>Skill X-ray</dt>
+    <dd>The mix, default-on, for <code>SKILL.md</code> and <code>AGENTS.md</code>.
+      The files a model obeys should not start on vocal-only.</dd>
+  </div>
+  <div>
+    <dt>Addressed</dt>
+    <dd>A hash in the frontmatter. The body checks itself. If a machine edited a
+      line and left the hash, the note says so before you read it.</dd>
+  </div>
+  <div>
+    <dt>Obituary</dt>
+    <dd>When <code>stale_when</code> fires, the note is relaid as an obituary:
+      born, died, survived by these links, killed by this check.</dd>
+  </div>
+  <div>
+    <dt>Tense</dt>
+    <dd>Future verbs become past when the date in the file passes. "Will ship"
+      is a different sentence on Thursday, and the file should know.</dd>
+  </div>
+  <div>
+    <dt>After dark</dt>
+    <dd>A note that will not fully render except at night. Some claims are
+      only true in the hours they were written.</dd>
+  </div>
+  <div>
+    <dt>Argues back</dt>
+    <dd>As you type a claim, the vault quotes the file that contradicts it,
+      into the margin, live. The other note is in the room.</dd>
+  </div>
+</dl>
+
+<h3>Lens</h3>
+<p>
+  The clash demo set two files side by side. This is the other move: one file is
+  the glass. You are reading relay.md as if favour.md were your eyes. Words favour
+  still stands behind stay inked. Words it dropped go grey.
+</p>
+<div class="demo" id="d-lens"></div>
+
+<h3>Palimpsest</h3>
+<p>
+  Git already holds the last draft. Editors hide it. Here the previous note is
+  still in the paper. Type. Delete a line, and it shows through.
+</p>
+<div class="demo" id="d-palim"></div>
+
+<h3>Negative space</h3>
+<p>
+  A markdown file is mostly letters. Letters are a convenience. The punctuation
+  is the structure: the claims, the lists, the doubt. Hide the letters.
+</p>
+<div class="demo" id="d-neg"></div>
 
 <hr>
 
@@ -1097,6 +1254,55 @@ function chorus(r){
   paint();
 }
 
+function words(s){return new Set((s.toLowerCase().match(/[a-z0-9']+/g)||[]));}
+
+function lens(r){
+  const src=V1.slice(2).join(" ");
+  const glass=V2.slice(2).join(" ");
+  const keep=words(glass);
+  const paintWord=w=>{
+    const k=w.toLowerCase().replace(/[^a-z0-9']/g,"");
+    if(!k) return escH(w);
+    return keep.has(k)?`<span class="live">${escH(w)}</span>`:`<span class="dead">${escH(w)}</span>`;
+  };
+  r.innerHTML=`<p class="ctl">lens: favour.md · subject: relay.md · 17 July through 9 August</p>`
+    +`<div class="lens"><p>${src.split(/(\s+)/).map(tok=>/\s+/.test(tok)?tok:paintWord(tok)).join("")}</p></div>`
+    +`<p class="ctl">grey is what the later file no longer stands behind. underline is what survived.</p>`;
+}
+
+function palimpsest(r){
+  const UNDER="The escrow contract holds user funds on-chain.\nPayouts settle from the escrow after verification.\nDo not open self-funding until the owner key moves off the hot wallet.";
+  const OVER="Custody is retired. No new funds enter the escrow.\nPayouts settle as a plain transfer from the relayer wallet.\nDo not open self-funding until the owner key moves off the hot wallet.";
+  r.innerHTML=`<p class="ctl">the grey is 17 July. type, or delete, and it shows through.</p>`
+    +`<div class="palim"><pre class="under" id="pu"></pre>`
+    +`<textarea class="over" id="po" spellcheck="false"></textarea></div>`;
+  const u=r.querySelector("#pu"), o=r.querySelector("#po");
+  u.textContent=UNDER;
+  o.value=OVER;
+}
+
+function negspace(r){
+  const NOTE="Custody is retired. No new funds enter the escrow.\nPayouts settle as a plain transfer: 40,000 EUR.\nDo not open self-funding until the owner key moves off the hot wallet?";
+  let ink=false;
+  r.innerHTML=`<p class="neg" id="np"></p>`
+    +`<p class="ctl" id="ncap"></p>`
+    +`<div class="ctl"><button type="button" id="ni"></button></div>`;
+  const p=r.querySelector("#np"), cap=r.querySelector("#ncap"), btn=r.querySelector("#ni");
+  const paint=()=>{
+    p.innerHTML=[...NOTE].map(c=>{
+      if(c==="\n") return "<br>";
+      if(/[A-Za-z0-9]/.test(c)) return ink?escH(c):`<span class="gl">${escH(c)}</span>`;
+      return escH(c);
+    }).join("");
+    cap.innerHTML=ink
+      ? `the letters were always there. they were the colour of the paper.`
+      : `what you can see is the doubt, the list, the amount. the rest is paper.`;
+    btn.textContent=ink?"drain the ink":"pour the ink";
+  };
+  btn.addEventListener("click",()=>{ink=!ink;paint();});
+  paint();
+}
+
 /* a picture living in the invisible channel: an SVG rides in tag chars, decoded and
    drawn from a data: URI (which the page's CSP allows) with zero network. */
 function hiddenimg(r){
@@ -1347,6 +1553,9 @@ hands(document.getElementById("d-hands"));
 night(document.getElementById("d-night"));
 record(document.getElementById("d-record"));
 chorus(document.getElementById("d-chorus"));
+lens(document.getElementById("d-lens"));
+palimpsest(document.getElementById("d-palim"));
+negspace(document.getElementById("d-neg"));
 </script>
 </body>
 </html>
